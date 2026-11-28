@@ -15,6 +15,7 @@ const LANGUAGE_KEY = "echos.language.v1";
 const THEME_KEY = "echos.theme.v1";
 const LADDER_SIDES_KEY = "echos.ladderSides.v1";
 const CARD_PROGRESS_KEY = "echos.cardProgress.v1";
+const ISON_HELD_KEY = "echos.isonHeld.v1";
 
 /** A value saved on this device, or undefined when there is none, it is invalid, or storage is unavailable. */
 function load<T>(key: string, isValid: (value: unknown) => value is T): T | undefined {
@@ -54,3 +55,6 @@ export const saveLadderSides = (sides: LadderSides) => save(LADDER_SIDES_KEY, si
 /** One record for every Deck: Card ids do not repeat across Decks. */
 export const loadCardProgress = () => load(CARD_PROGRESS_KEY, isCardProgressRecord);
 export const saveCardProgress = (progress: CardProgressRecord) => save(CARD_PROGRESS_KEY, progress);
+/** Once a Degree has been held for the Ison, the student knows the gesture and the hint above the Ladder goes. */
+export const loadIsonHeld = () => load(ISON_HELD_KEY, (value): value is true => value === true) ?? false;
+export const saveIsonHeld = () => save(ISON_HELD_KEY, true);

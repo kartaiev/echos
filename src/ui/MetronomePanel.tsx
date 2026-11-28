@@ -66,12 +66,13 @@ export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onSta
         {running ? (
           <>
             {/* Read aloud every chronos would drown the singer; the label says what the button does. */}
-            <span className="transport__beat-count" aria-hidden="true">
-              {grouped ? (count ?? "") : ""}
-            </span>
-            <span className="transport__beat-action" aria-hidden="true">
-              {t("metronome.stop")}
-            </span>
+            {grouped && (
+              <span className="transport__beat-count" aria-hidden="true">
+                {count ?? ""}
+              </span>
+            )}
+            {/* A drawn square, not the word: "Stop" is the Ison's button right above, and the two must not be confused. */}
+            <span className="transport__beat-stop" aria-hidden="true" />
           </>
         ) : (
           t("metronome.start")

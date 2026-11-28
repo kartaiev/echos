@@ -812,6 +812,33 @@ a {
   font-size: 0.85rem;
 }
 
+/* Shown on a phone only, in place of the "Change" word: down while folded, up while open. */
+.setup__chevron {
+  display: none;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: -4px 4px 0 0;
+  border-top: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  transform: rotate(225deg);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.setup.is-open .setup__chevron {
+  margin-top: 2px;
+  transform: rotate(45deg);
+}
+
+/* How to play the Ladder, above it until the student has held a Degree once. */
+.ladder-hint {
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
 .setup__action,
 .setup__more {
   flex: none;
@@ -1349,10 +1376,16 @@ a {
   color: var(--cinnabar);
 }
 
-.transport__beat-action {
-  color: var(--cinnabar);
-  font-size: 0.875rem;
-  line-height: 1.2;
+/* Stop as the media square, drawn: the word "Stop" belongs to the Ison right above. */
+.transport__beat-stop {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--cinnabar);
+}
+
+.transport__beat-count + .transport__beat-stop {
+  margin-top: 5px;
 }
 
 /* The horizontal keyboard sits in the middle of the free height rather than on top of it. */
@@ -2127,8 +2160,8 @@ a {
 }
 
 /*
- * A phone held upright: three buttons share the setup line, so the summary drops its "Change" word (the box is
- * still the button that opens the choices) and the side buttons come in a little.
+ * A phone held upright: three buttons share the setup line, so the summary trades its "Change" word for a chevron
+ * and the side buttons come in a little.
  */
 @media (max-width: 419px) {
   .setup__summary {
@@ -2137,6 +2170,10 @@ a {
 
   .setup__action {
     display: none;
+  }
+
+  .setup__chevron {
+    display: block;
   }
 
   .setup__fthora {
