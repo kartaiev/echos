@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import type {
   IsonState,
   IsonVoice,
@@ -28,9 +28,12 @@ interface TransportBarProps {
   onStopMetronome: () => void;
   onChangeMetronome: (change: Partial<MetronomeSettings>) => void;
   onChoosePreset: (id: TempoPresetId) => void;
+  /** The sheet that is open, if any; the practice screen keeps one panel open at a time. */
+  sheet: Sheet | null;
+  onSheet: (sheet: Sheet | null) => void;
 }
 
-type Sheet = "voice" | "tempo";
+export type Sheet = "voice" | "tempo";
 
 /**
  * What sounds while the singer sings, kept at the bottom of the screen under the thumb: the Ison and the
@@ -38,11 +41,11 @@ type Sheet = "voice" | "tempo";
  * at the first touch anywhere else, so it never stands between the singer and the Ladder.
  */
 export function TransportBar(props: TransportBarProps) {
-  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const { sheet, onSheet: setSheet } = props;
   const bar = useRef<HTMLElement>(null);
   const voiceId = useId();
   const tempoId = useId();
-  const toggle = (next: Sheet) => setSheet((open) => (open === next ? null : next));
+  const toggle = (next: Sheet) => setSheet(sheet === next ? null : next);
 
   useEffect(() => {
     if (!sheet) return;
@@ -62,7 +65,7 @@ export function TransportBar(props: TransportBarProps) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointer, { capture: true });
     };
-  }, [sheet, voiceId, tempoId]);
+  }, [sheet, setSheet, voiceId, tempoId]);
 
   return (
     <section ref={bar} className="transport" aria-label={t("transport.label")}>

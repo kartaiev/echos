@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { AttractionState, Ladder, PitchState } from "../core/practice/PracticeSession";
 import type { ModeVariantKey } from "../core/theory/modeVariants";
 import { GENUS_IDS, type AttractionId, type GenusId } from "../core/theory/tuningSystems";
@@ -7,6 +7,9 @@ import { ModePicker } from "./ModePicker";
 import { Segmented } from "./Segmented";
 
 interface PracticeSetupProps {
+  /** Whether the choices are unfolded; the practice screen keeps one panel open at a time. */
+  open: boolean;
+  onToggle: () => void;
   modeVariant: ModeVariantKey | null;
   ladder: Ladder;
   pitch: PitchState;
@@ -31,7 +34,7 @@ const attractionLabel = ({ id }: AttractionState) => t(`attraction.${id}`);
 
 export function PracticeSetup(props: PracticeSetupProps) {
   const { modeVariant, ladder, pitch } = props;
-  const [open, setOpen] = useState(false);
+  const { open } = props;
   const panelId = useId();
   const activeAttractions = ladder.attractions.filter((a) => a.active).map(attractionLabel);
   const title = modeVariant
@@ -47,7 +50,7 @@ export function PracticeSetup(props: PracticeSetupProps) {
           className="setup__summary"
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => setOpen(!open)}
+          onClick={props.onToggle}
         >
           <span className="setup__text">
             <span className="setup__title">{title}</span>
