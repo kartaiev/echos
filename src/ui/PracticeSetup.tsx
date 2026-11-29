@@ -54,6 +54,8 @@ export function PracticeSetup(props: PracticeSetupProps) {
             <span className="setup__details">{details.join(" · ")}</span>
           </span>
           <span className="setup__action">{open ? t("setup.close") : t("setup.change")}</span>
+          {/* On a phone the word gives way to a chevron, so the box still reads as something to open. */}
+          <span className="setup__chevron" aria-hidden="true" />
         </button>
         {/* Placing a Fthora starts here: then a Degree on the Ladder, then the Genus. */}
         <button type="button" className="setup__fthora" aria-pressed={props.fthoraActive} onClick={props.onFthora}>

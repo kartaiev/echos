@@ -30,6 +30,7 @@ import {
   loadLanguage,
   loadTheme,
   loadLadderSides,
+  loadIsonHeld,
   loadMetronomeSettings,
   loadModeVariant,
   loadPitchSettings,
@@ -38,6 +39,7 @@ import {
   saveLanguage,
   saveTheme,
   saveLadderSides,
+  saveIsonHeld,
   saveMetronomeSettings,
   saveModeVariant,
   savePitchSettings,
@@ -95,6 +97,8 @@ export function App() {
   // How the ladder is drawn is a matter of the screen, not of practice, so it lives in the UI.
   const layout = useLadderLayout();
   const [ladderSides, setLadderSides] = useState<LadderSides>(() => loadLadderSides() ?? "both");
+  // The hold is the one gesture the Ladder cannot show, so it is written above it until the student has used it.
+  const [isonHeld, setIsonHeld] = useState(loadIsonHeld);
   const pitch = session.pitchSettings();
   const ison = session.ison();
   const ladder = session.ladder();
@@ -292,6 +296,12 @@ export function App() {
             onShow={(shown) => act(() => session.showFthora(shown))}
             onRemove={() => act(() => session.clearFthora())}
           />
+          {!isonHeld && placing === null && (
+            // Screen readers have the full hint on the Ladder itself.
+            <p className="ladder-hint" aria-hidden="true">
+              {t("ladder.holdHint")}
+            </p>
+          )}
           <Ladder
             ladder={ladder}
             layout={layout}
@@ -304,7 +314,13 @@ export function App() {
               session.playDegree(id);
               sound.checkSoon();
             }}
-            onLongPress={(id) => actOnIson(() => session.toggleIson(id))}
+            onLongPress={(id) => {
+              actOnIson(() => session.toggleIson(id));
+              if (!isonHeld) {
+                setIsonHeld(true);
+                saveIsonHeld();
+              }
+            }}
             soundLocked={soundLocked}
             onSpace={toggleMetronome}
             choosing={placing !== null}
