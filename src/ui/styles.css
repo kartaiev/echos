@@ -1,3 +1,8 @@
+/* A page's title stands clearly above the card titles under it (1.05rem). */
+:root {
+  --page-title: 1.5rem;
+}
+
 :root {
   --bg: #f7f4ee;
   --surface: #ffffff;
@@ -499,7 +504,9 @@ a {
 
 .settings h2 {
   margin: 24px 0 8px;
-  font-size: 1.1rem;
+  font-size: var(--page-title);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .settings__group {
@@ -650,7 +657,9 @@ a {
 
 .modes h2 {
   margin: 20px 0 8px;
-  font-size: 1.1rem;
+  font-size: var(--page-title);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .mode-card {
@@ -810,6 +819,10 @@ a {
 .setup__details {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.setup__detail {
+  white-space: nowrap;
 }
 
 /* Shown on a phone only, in place of the "Change" word: down while folded, up while open. */
@@ -1580,12 +1593,21 @@ a {
 }
 
 /* The Fthora's sign on its pivot, in the key's top corner. */
+/* The Fthora on its pivot, inside the key's right edge at mid-height, clear of the border at every key size. */
 .ladder__fthora-sign {
   position: absolute;
-  top: 2px;
-  right: 4px;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
   font-size: 1.5rem;
   pointer-events: none;
+}
+
+/* A key of the horizontal keyboard is narrow and carries its martyria at mid-height: the sign takes the top corner. */
+.ladder--horizontal .ladder__fthora-sign {
+  top: 6px;
+  right: 5px;
+  transform: none;
 }
 
 .ladder__degree.is-ison .ladder__fthora-sign {
@@ -1784,7 +1806,9 @@ a {
 /* Cards: a Deck per row, then one Card at a time with the sign large, as on the page of a score. */
 .cards h2 {
   margin: 20px 0 8px;
-  font-size: 1.1rem;
+  font-size: var(--page-title);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .cards__intro {

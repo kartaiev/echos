@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import type { AttractionState, Ladder, PitchState } from "../core/practice/PracticeSession";
 import type { ModeVariantKey } from "../core/theory/modeVariants";
 import { GENUS_IDS, type AttractionId, type GenusId } from "../core/theory/tuningSystems";
@@ -38,7 +38,8 @@ export function PracticeSetup(props: PracticeSetupProps) {
   const panelId = useId();
   const activeAttractions = ladder.attractions.filter((a) => a.active).map(attractionLabel);
   const title = modeVariant
-    ? `${t(`mode.${modeVariant.mode}`)} · ${t(`melos.${modeVariant.melos}`)}`
+    ? // A comma, not a dot: where the title wraps, a dot left at the line's end reads as a stray mark.
+      `${t(`mode.${modeVariant.mode}`)}, ${t(`melos.${modeVariant.melos}`)}`
     : t("setup.noMode");
   const details = [t(`genus.${ladder.genus}`), t("setup.ni", { note: noteLabel(pitch.niNote) }), ...activeAttractions];
 
@@ -54,7 +55,18 @@ export function PracticeSetup(props: PracticeSetupProps) {
         >
           <span className="setup__text">
             <span className="setup__title">{title}</span>
-            <span className="setup__details">{details.join(" · ")}</span>
+            <span className="setup__details">
+              {/*
+               * Each detail keeps to one line ("Ni C3" never splits) and the line breaks only between them; the dot
+               * goes with the detail after it, so a wrapped line starts with it rather than ending on it.
+               */}
+              {details.map((detail, i) => (
+                <Fragment key={detail}>
+                  {i > 0 && " "}
+                  <span className="setup__detail">{i > 0 ? `·\u00a0${detail}` : detail}</span>
+                </Fragment>
+              ))}
+            </span>
           </span>
           <span className="setup__action">{open ? t("setup.close") : t("setup.change")}</span>
           {/* On a phone the word gives way to a chevron, so the box still reads as something to open. */}

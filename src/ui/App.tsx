@@ -46,7 +46,9 @@ import {
 } from "./storedSettings";
 
 /** Plain "#name" hashes only: they survive being opened inside claude.ai and other embeds. */
-const VIEW_HASHES = { practice: "#practice", modes: "#modes", cards: "#cards", settings: "#pitch" } as const;
+const VIEW_HASHES = { practice: "#practice", modes: "#modes", cards: "#cards", settings: "#settings" } as const;
+/** Settings was once at #pitch; a saved link to it still opens Settings. */
+const FORMER_HASHES: Record<string, View> = { "#pitch": "settings" };
 type View = keyof typeof VIEW_HASHES;
 const VIEWS = Object.keys(VIEW_HASHES) as View[];
 
@@ -54,7 +56,7 @@ const VIEWS = Object.keys(VIEW_HASHES) as View[];
 const soundLocked = () => !soundStarted();
 
 function viewFromHash(): View {
-  return VIEWS.find((view) => VIEW_HASHES[view] === location.hash) ?? "practice";
+  return VIEWS.find((view) => VIEW_HASHES[view] === location.hash) ?? FORMER_HASHES[location.hash] ?? "practice";
 }
 
 /** The saved choice, else Greek for a Greek-speaking device, else English. */
