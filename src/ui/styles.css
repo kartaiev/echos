@@ -890,43 +890,6 @@ a {
   cursor: pointer;
 }
 
-/* What the Ladder's signs mean: each mark as the keys show it, then a line on it for the Scale on screen. */
-.setup__terms {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.setup__term {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 12px;
-}
-
-.setup__term-mark {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.setup__term dd {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
-.setup__about,
-.tempo-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.4;
-  max-width: 60ch;
-}
-
 /* The Attractions stand under their label in even columns: the move on top, its size in moria under it. */
 .setup__attractions {
   display: flex;

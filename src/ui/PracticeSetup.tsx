@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import type { AttractionState, Ladder, PitchState } from "../core/practice/PracticeSession";
 import type { ModeVariantKey } from "../core/theory/modeVariants";
 import { GENUS_IDS, type AttractionId, type GenusId } from "../core/theory/tuningSystems";
-import { currentLanguage, noteLabel, t } from "../i18n/translations";
+import { noteLabel, t } from "../i18n/translations";
 import { ModePicker } from "./ModePicker";
 import { Segmented } from "./Segmented";
 
@@ -28,42 +28,6 @@ interface PracticeSetupProps {
  */
 /** An Attraction as the summary line names it: the Degree and which way it moves. */
 const attractionLabel = ({ id }: AttractionState) => t(`attraction.${id}`);
-
-/**
- * What the signs on the Ladder mean, for the Scale on screen: its Base, its Dominant Degrees and the moria numbers
- * between the keys. The marks are drawn as on the keys, so each line reads against what the student sees there.
- */
-function LadderTerms({ ladder }: { ladder: Ladder }) {
-  // A Degree is marked in every octave; it is named once.
-  const names = (pick: (d: Ladder["degrees"][number]) => boolean) => [
-    ...new Set(ladder.degrees.filter(pick).map((d) => t(`degree.${d.name}`))),
-  ];
-  const base = names((d) => d.isBase);
-  // The Base can be a Dominant Degree too; the keys mark it Base, and so does this list.
-  const dominants = names((d) => d.isDominant && !d.isBase);
-  const list = new Intl.ListFormat(currentLanguage(), { type: "conjunction" });
-
-  return (
-    <dl className="setup__terms" aria-label={t("terms.label")}>
-      {base.length > 0 && (
-        <div className="setup__term">
-          <dt className="setup__term-mark">{t("ladder.baseMark")}</dt>
-          <dd>{t("terms.base", { degree: list.format(base) })}</dd>
-        </div>
-      )}
-      {dominants.length > 0 && (
-        <div className="setup__term">
-          <dt className="setup__term-mark">{t("ladder.dominantMark")}</dt>
-          <dd>{t("terms.dominant", { degrees: list.format(dominants) })}</dd>
-        </div>
-      )}
-      <div className="setup__term">
-        <dt className="setup__term-mark">{t("terms.moria")}</dt>
-        <dd>{t("terms.moriaAbout")}</dd>
-      </div>
-    </dl>
-  );
-}
 
 export function PracticeSetup(props: PracticeSetupProps) {
   const { modeVariant, ladder, pitch } = props;
@@ -126,11 +90,9 @@ export function PracticeSetup(props: PracticeSetupProps) {
             onChange={props.onChangeGenus}
           />
         )}
-        <LadderTerms ladder={ladder} />
         {ladder.attractions.length > 0 && (
           <div className="setup__attractions" role="group" aria-label={t("attractions.title")}>
             <span className="setup__label">{t("attractions.title")}</span>
-            <p className="setup__about">{t("attractions.about")}</p>
             <div className="setup__toggles">
               {ladder.attractions.map((a) => (
                 <button
