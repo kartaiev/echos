@@ -1803,10 +1803,9 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.deck .primary-button:disabled {
-  background: var(--line);
-  color: var(--muted);
-  cursor: default;
+.deck .primary-button,
+.deck .secondary-button {
+  flex: none;
 }
 
 .cards__bar {
@@ -2071,10 +2070,26 @@ a {
   padding: 28px 16px;
 }
 
-/* After a Review, the next new Cards for a student who wants more today. */
-.flashcard__more {
-  margin-top: 16px;
+/* How the Review went: the Cards remembered and forgotten the first time they came up. */
+.flashcard__tally {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 10px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* After a Review: the next Deck waiting, then the next new Cards here for a student who wants more today. */
+.flashcard__next {
+  display: grid;
+  gap: 8px;
   width: 100%;
+  margin-top: 16px;
+}
+
+.flashcard__next:empty {
+  display: none;
 }
 
 /* Voice Check: where the voice is, a dot on the rail that follows the singer. */
