@@ -182,6 +182,7 @@ export function TempoPanel({ metronome, presets, onChange, onChoosePreset }: Tem
           +
         </button>
       </div>
+      <p className="tempo-note">{t("metronome.chronosAbout")}</p>
 
       <div className="transport__row">
         <span className="transport__label">{t("metronome.grouping")}</span>
