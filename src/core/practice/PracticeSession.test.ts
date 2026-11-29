@@ -444,7 +444,7 @@ describe("Practice Session: Mode Variants", () => {
   });
 });
 
-// Intonations from the Trisagion chart (ByzB-101, Heirmologic Genre), one Chronos = 600 ms (Melling's Medium tempo,
+// Intonations from the Trisagion chart (ByzB-101, Heirmologic Genre), one Chronos = 600 ms (a standard tempo,
 // 100 chronoi a minute). Frequencies from Ni = C3 in the Genus of the Mode Variant, as above.
 describe("Practice Session: Intonations", () => {
   it("sings the 1st Mode Heirmologic Intonation Degree by Degree with its lengths, and reports its text", () => {
@@ -513,7 +513,7 @@ describe("Practice Session: Metronome", () => {
     expect(session.metronome()).toMatchObject({ chronoiPerMinute: 80, grouping: 3, running: true });
   });
 
-  it("starts at Melling's Medium tempo, 100 chronoi a minute, in groups of two, and makes no sound until started", () => {
+  it("starts at 100 chronoi a minute, inside Boyer's standard range, in groups of two, and makes no sound until started", () => {
     const { audio, session } = setup();
 
     expect(session.metronome()).toMatchObject({ chronoiPerMinute: 100, grouping: 2, running: false, count: null });
@@ -604,9 +604,9 @@ describe("Practice Session: Metronome", () => {
 
   it.each([
     [10, 40],
-    [300, 240],
+    [400, 320],
     [87.6, 88],
-  ])("keeps the tempo a whole number of chronoi a minute between 40 and 240: %f becomes %i", (asked, kept) => {
+  ])("keeps the tempo a whole number of chronoi a minute between 40 and 320: %f becomes %i", (asked, kept) => {
     const { session } = setup();
 
     session.setMetronome({ chronoiPerMinute: asked });
@@ -641,9 +641,9 @@ describe("Practice Session: Metronome", () => {
   });
 });
 
-// Tempo Presets after Melling, "Reading Psalmodia" (2000), §11 Rhythm & Tempo, in beats (chronoi) per minute:
-// Slow (Bradeia) 80-100, Medium (Mesi) 100-120, Moderate (Metria) 120-160, Quick (Tacheia) 160-180,
-// Very Quick (Tachytati) from 180. Speech tempo (Chyma) is unmetred and not a Tempo Preset.
+// Tempo Presets after Boyer, "Byzantine Chant: The Received Tradition", Lesson IX, p. 88, in beats (chronoi) per
+// minute: Slow (Bradeia) 54-68, Medium (Mesi) and Moderate (Metria) together 72-108, Quick (Tacheia) 120-200, Very
+// Quick (Tachytati) 208-320. Each range runs on to the next, and Mesi and Metria split Boyer's range at 90.
 describe("Practice Session: Tempo Presets", () => {
   it("lists the presets slowest first, with their ranges, source and review status", () => {
     const { session } = setup();
@@ -651,21 +651,21 @@ describe("Practice Session: Tempo Presets", () => {
     const presets = session.tempoPresets();
 
     expect(presets.map((p) => [p.id, p.value.minChronoiPerMinute, p.value.maxChronoiPerMinute])).toEqual([
-      ["bradeia", 80, 100],
-      ["mesi", 100, 120],
-      ["metria", 120, 160],
-      ["tacheia", 160, 180],
-      ["tachytati", 180, null],
+      ["bradeia", 54, 72],
+      ["mesi", 72, 90],
+      ["metria", 90, 120],
+      ["tacheia", 120, 208],
+      ["tachytati", 208, 320],
     ]);
-    expect(presets.every((p) => p.reviewStatus === "unreviewed" && /Melling/.test(p.source))).toBe(true);
+    expect(presets.every((p) => p.reviewStatus === "unreviewed" && /Boyer/.test(p.source))).toBe(true);
   });
 
   it.each([
-    ["bradeia", 80, 750],
-    ["mesi", 100, 600],
-    ["metria", 120, 500],
-    ["tacheia", 160, 375],
-    ["tachytati", 180, 333.33],
+    ["bradeia", 54, 1111.11],
+    ["mesi", 72, 833.33],
+    ["metria", 90, 666.67],
+    ["tacheia", 120, 500],
+    ["tachytati", 208, 288.46],
   ] as const)("choosing %s sets the slowest tempo of its range, %i chronoi a minute (%i ms)", (id, chronoiPerMinute, intervalMs) => {
     const { audio, session } = setup();
 
@@ -677,11 +677,12 @@ describe("Practice Session: Tempo Presets", () => {
   });
 
   it.each([
-    [60, null],
-    [99, "bradeia"],
-    [100, "mesi"],
-    [140, "metria"],
-    [200, "tachytati"],
+    [50, null],
+    [70, "bradeia"],
+    [72, "mesi"],
+    [100, "metria"],
+    [204, "tacheia"],
+    [320, "tachytati"],
   ] as const)("names the preset a tempo set by hand falls in: %i is %s", (chronoiPerMinute, preset) => {
     const { session } = setup();
 

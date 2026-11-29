@@ -1,5 +1,7 @@
 # Tempo Presets follow Melling's table of tempo signs
 
+Superseded by ADR-0022.
+
 The Tempo Presets come from David J. Melling, "Reading Psalmodia" (2000), §11 Rhythm & Tempo, the only source we found that gives each tempo sign a range in beats per minute. Melling himself calls the table "very approximate guidelines". The Trisagion materials we use for the Heirmologic Mode Variants (ADR-0005) give no tempo table.
 
 We take his names and ranges, with two readings:

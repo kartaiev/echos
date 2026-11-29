@@ -35,7 +35,7 @@ export type { FthoraGenus, FthoraSign } from "../theory/fthora";
 export { FTHORA_GENERA } from "../theory/fthora";
 
 const DEGREE_DURATION_MS = 1200;
-/** One Chronos of an Intonation or a sung Scale: Melling's Medium (Mesi) tempo, 100 chronoi a minute. */
+/** One Chronos of an Intonation or a sung Scale: 100 chronoi a minute, in Boyer's standard Medium-Moderate range. */
 const INTONATION_CHRONOS_MS = chronosMs(100);
 /** Degrees and Intonations always sing "a" at full volume; only the Ison voice is adjustable. */
 const SUNG_VOWEL = "a";
@@ -637,7 +637,7 @@ export function createPracticeSession({
         count: currentCount(),
       };
     },
-    /** Change tempo and/or grouping; the tempo is kept to a whole number of chronoi a minute from 40 to 240. */
+    /** Change tempo and/or grouping; the tempo is kept to a whole number of chronoi a minute from 40 to 320. */
     setMetronome: changeTempo,
     /** Set the tempo to the slowest of the preset's range; the grouping stays. */
     chooseTempoPreset(id: TempoPresetId) {
