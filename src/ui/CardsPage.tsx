@@ -14,6 +14,8 @@ interface CardsPageProps {
 interface Running {
   deck: DeckId;
   review: CardReview;
+  /** How each Card was first answered in this Review: a Card forgotten and then remembered counts as forgotten. */
+  firsts: Map<string, Grade>;
 }
 
 const cardsOf = (deck: DeckId) => new Map(DECKS[deck].cards.map((card) => [card.id, card]));
@@ -143,6 +145,58 @@ function CardAnswer({ card }: { card: Card }) {
 }
 
 /**
+ * The other Deck to go on with after a Review: the first with Cards waiting, or, when this Deck has no new Cards
+ * left either, the first with new ones.
+ */
+function nextDeck(current: DeckId, progress: CardProgressRecord, today: string, freshHere: boolean) {
+  const others = DECK_IDS.filter((deck) => deck !== current).map((deck) => ({ deck, standing: deckStanding(ids(deck), progress, today) }));
+  const waiting = others.find(({ standing }) => standing.due > 0);
+  if (waiting) return { deck: waiting.deck, due: waiting.standing.due, fresh: 0 };
+  const fresh = freshHere ? undefined : others.find(({ standing }) => standing.fresh > 0);
+  return fresh ? { deck: fresh.deck, due: 0, fresh: Math.min(fresh.standing.fresh, NEW_CARDS_PER_REVIEW) } : null;
+}
+
+/** The end of a Review: how it went, that it is kept, and one clear way on. */
+function DoneScreen({ running, progress, today, onStart }: { running: Running; progress: CardProgressRecord; today: string; onStart: (deck: DeckId) => void }) {
+  const standing = deckStanding(ids(running.deck), progress, today);
+  const answers = [...running.firsts.values()];
+  const remembered = answers.filter((grade) => grade === "remembered").length;
+  const forgot = answers.length - remembered;
+  const next = nextDeck(running.deck, progress, today, standing.fresh > 0);
+  const more = Math.min(standing.fresh, NEW_CARDS_PER_REVIEW);
+  return (
+    <div className="flashcard flashcard--done" role="status">
+      <p className="flashcard__answer">{t("cards.done")}</p>
+      {answers.length > 0 && (
+        <p className="flashcard__tally">
+          <span>{t("cards.tallyRemembered", { n: remembered })}</span>
+          <span>{t("cards.tallyForgot", { n: forgot })}</span>
+        </p>
+      )}
+      <p className="flashcard__also">
+        {t("cards.saved")}
+        {standing.nextDue && <> {t("cards.next", { date: dayLabel(standing.nextDue) })}.</>}
+      </p>
+      <div className="flashcard__next">
+        {next && (
+          <button type="button" className="primary-button" onClick={() => onStart(next.deck)}>
+            {next.due > 0
+              ? t("cards.nextDue", { deck: t(`deck.${next.deck}`), n: next.due })
+              : t("cards.nextNew", { deck: t(`deck.${next.deck}`), n: next.fresh })}
+          </button>
+        )}
+        {/* No limit on a day: the student who wants more takes the next new Cards. */}
+        {more > 0 && (
+          <button type="button" className={next ? "secondary-button" : "primary-button"} onClick={() => onStart(running.deck)}>
+            {t("cards.more", { n: more })}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Cards on the signs of the notation, each coming back after a longer wait while it is remembered (ADR-0013). The
  * student answers in mind, turns the Card, and says whether they knew it.
  */
@@ -166,12 +220,13 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
   }, [running, cardId, revealed]);
 
   function start(deck: DeckId) {
-    setRunning({ deck, review: startReview({ cards: ids(deck), progress, today }) });
+    setRunning({ deck, review: startReview({ cards: ids(deck), progress, today }), firsts: new Map() });
     setRevealed(false);
   }
 
   function answer(grade: Grade) {
     if (!running) return;
+    if (cardId !== null && !running.firsts.has(cardId)) running.firsts.set(cardId, grade);
     running.review.answer(grade);
     onProgress(running.review.progress());
     setRevealed(false);
@@ -180,7 +235,6 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
 
   if (running) {
     const card = cardId ? cardsOf(running.deck).get(cardId) : undefined;
-    const standing = deckStanding(ids(running.deck), progress, today);
     return (
       <section className="cards">
         <div className="cards__bar">
@@ -217,16 +271,7 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
             )}
           </article>
         ) : (
-          <div className="flashcard flashcard--done" role="status">
-            <p className="flashcard__answer">{t("cards.done")}</p>
-            {standing.nextDue && <p className="flashcard__also">{t("cards.next", { date: dayLabel(standing.nextDue) })}</p>}
-            {/* No limit on a day: the student who wants more takes the next new Cards. */}
-            {standing.fresh > 0 && (
-              <button type="button" className="primary-button flashcard__more" onClick={() => start(running.deck)}>
-                {t("cards.more", { n: Math.min(standing.fresh, NEW_CARDS_PER_REVIEW) })}
-              </button>
-            )}
-          </div>
+          <DoneScreen running={running} progress={progress} today={today} onStart={start} />
         )}
       </section>
     );
@@ -239,6 +284,8 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
       {DECK_IDS.map((deck) => {
         const standing = deckStanding(ids(deck), progress, today);
         const ready = standing.due + standing.fresh > 0;
+        // Cards waiting to be reviewed are the day's work; new Cards only are an offer; nothing waiting, no button.
+        const due = standing.due > 0;
         return (
           <article key={deck} className="deck">
             <div className="deck__text">
@@ -248,15 +295,16 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
               </p>
               {!ready && standing.nextDue && <p className="deck__standing">{t("cards.next", { date: dayLabel(standing.nextDue) })}</p>}
             </div>
-            <button
-              type="button"
-              className="primary-button"
-              disabled={!ready}
-              aria-label={`${t("cards.start")}: ${t(`deck.${deck}`)}`}
-              onClick={() => start(deck)}
-            >
-              {t("cards.start")}
-            </button>
+            {ready && (
+              <button
+                type="button"
+                className={due ? "primary-button" : "secondary-button"}
+                aria-label={`${t(due ? "cards.start" : "cards.learn")}: ${t(`deck.${deck}`)}`}
+                onClick={() => start(deck)}
+              >
+                {t(due ? "cards.start" : "cards.learn")}
+              </button>
+            )}
           </article>
         );
       })}
