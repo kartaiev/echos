@@ -1454,6 +1454,22 @@ a {
   cursor: pointer;
 }
 
+/* The microphone: a square key with a drawn sign in the button's own colour. */
+.setup__voice {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  padding: 0;
+}
+
+.setup__voice svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .setup__fthora[aria-pressed="true"] {
   border-color: var(--cinnabar);
   background: var(--cinnabar-soft);
@@ -2228,11 +2244,12 @@ a {
     display: block;
   }
 
-  /* A two-word label ("Voice Check") stacks rather than squeeze the summary. */
   .setup__fthora {
-    /* As wide as its longest word, so "Voice Check" takes two lines and no more room than "Fthora". */
-    width: min-content;
     padding-inline: 10px;
-    line-height: 1.15;
+  }
+
+  .setup__voice {
+    width: 48px;
+    padding: 0;
   }
 }
