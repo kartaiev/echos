@@ -21,7 +21,7 @@ import { FthoraBar, type FthoraPlacing } from "./FthoraBar";
 import { PracticeSetup } from "./PracticeSetup";
 import { SettingsPage } from "./SettingsPage";
 import { applyTheme, type Theme } from "./theme";
-import { TransportBar } from "./TransportBar";
+import { TransportBar, type Sheet } from "./TransportBar";
 import { useSoundHeld, useWakeLock } from "./whileSinging";
 import { useVoiceCheck } from "./voiceCheck";
 import {
@@ -113,6 +113,9 @@ export function App() {
   const somethingSounds = ison.degreeId !== null || metronome.running;
   // Voice Check listens only on the practice view; it stops when the student leaves it.
   const [listening, setListening] = useState(false);
+  // One panel at a time: the setup choices or a transport sheet, so two never stack over the Ladder.
+  const [panel, setPanel] = useState<"setup" | Sheet | null>(null);
+  useEffect(() => setPanel(null), [view]);
   const voice = useVoiceCheck(listening && view === "practice", (hz) => session.readVoice(hz));
   useWakeLock(somethingSounds || (listening && view === "practice"));
   const sound = useSoundHeld(somethingSounds, () => session.soundIsHeld());
@@ -264,6 +267,8 @@ export function App() {
       ) : (
         <section className="practice__body">
           <PracticeSetup
+            open={panel === "setup"}
+            onToggle={() => setPanel(panel === "setup" ? null : "setup")}
             modeVariant={modeVariant}
             ladder={ladder}
             pitch={pitch}
@@ -272,7 +277,11 @@ export function App() {
             onChangeGenus={changeGenus}
             onToggleAttraction={(id) => act(() => session.toggleAttraction(id))}
             fthoraActive={placing !== null || ladder.fthora !== null}
-            onFthora={() => setPlacing(placing ? null : { step: "degree" })}
+            onFthora={() => {
+              // Placing a Fthora needs the Ladder in view.
+              setPanel(null);
+              setPlacing(placing ? null : { step: "degree" });
+            }}
             listening={listening && voice.problem === null}
             onListen={() => setListening(!(listening && voice.problem === null))}
           />
@@ -342,6 +351,8 @@ export function App() {
             onStopMetronome={() => act(() => session.stopMetronome())}
             onChangeMetronome={changeMetronome}
             onChoosePreset={chooseTempoPreset}
+            sheet={panel === "voice" || panel === "tempo" ? panel : null}
+            onSheet={setPanel}
           />
           <p className="visually-hidden" aria-live="polite">
             {announcement}
