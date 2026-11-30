@@ -1,6 +1,6 @@
 import type { AudioOutput, ClickTrackRequest, PlayingClickTrack, PlayingSound, SoundRequest } from "./AudioOutput";
 import { applyAudioSession, audioSession, renewAudioSession } from "./audioSession";
-import { playIsonVox } from "./isonVox";
+import { loadIsonChoir, playIsonVox } from "./isonVox";
 import { logSound } from "./soundLog";
 
 /**
@@ -315,6 +315,8 @@ function makeContext(why: string, gesture: string | null = null, active = false)
     }
   } else madeIn = null;
   contextNumbers.set(ctx, ++contextsMade);
+  // The Ison's recorded choir, fetched now so it is ready by the time the student holds a Degree.
+  loadIsonChoir(ctx);
   const via = gesture ? ` via ${gesture}${activation()}` : "";
   logSound(`${nameOf(ctx)} made (${why}${via}), ${ctx.state}, session ${sessionState()}`);
   watchState(ctx);
