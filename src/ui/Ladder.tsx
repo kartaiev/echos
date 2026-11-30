@@ -303,6 +303,8 @@ export function Ladder(props: LadderProps) {
         </p>
         <div ref={pulse} className="ladder__pulse" aria-hidden="true" />
         <div ref={rail} className="ladder__rail" />
+        {/* The cord ends, as a prayer rope does, in a cross below its lowest knot. */}
+        <span className="ladder__cross" aria-hidden="true" />
         {/* One side: a line from each key to its true place on the rail, a short run at each end and a slope between. */}
         {oneSide && (
           <svg className="ladder__leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

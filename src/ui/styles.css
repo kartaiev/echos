@@ -2511,3 +2511,111 @@ a {
 .ladder--horizontal.ladder--one-side .ladder__interval {
   top: calc(100% - var(--rail-y) + 7px);
 }
+
+/*
+ * The knots drawn as a prayer rope's woven knots: four loops crossed over a square, in the wool's colour; the cord
+ * between them a two-ply twist, one turn a moria, so the moria can still be counted along it.
+ */
+.ladder__rail {
+  background: var(--knot);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10' preserveAspectRatio='none'%3E%3Cpath d='M2.4 10 5.6 0' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+    center bottom / 6px calc(100% / var(--moria-span, 130)) repeat-y;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10' preserveAspectRatio='none'%3E%3Cpath d='M2.4 10 5.6 0' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+    center bottom / 6px calc(100% / var(--moria-span, 130)) repeat-y;
+}
+
+.ladder--horizontal .ladder__rail {
+  background: var(--knot);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4 10 5.6' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+    left center / calc(100% / var(--moria-span, 130)) 6px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4 10 5.6' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+    left center / calc(100% / var(--moria-span, 130)) 6px repeat-x;
+}
+
+/* A Degree's knot: a disc of the ground under it, so the cord stops at the knot, and the woven knot on top. */
+.ladder__bead,
+.ladder__bead.is-dominant,
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 0;
+  background: var(--bg);
+}
+
+.ladder__bead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--knot);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='9' cy='5' r='3.3'/%3E%3Ccircle cx='9' cy='13' r='3.3'/%3E%3Ccircle cx='5' cy='9' r='3.3'/%3E%3Ccircle cx='13' cy='9' r='3.3'/%3E%3Crect x='6.4' y='6.4' width='5.2' height='5.2' transform='rotate(45 9 9)'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='9' cy='5' r='3.3'/%3E%3Ccircle cx='9' cy='13' r='3.3'/%3E%3Ccircle cx='5' cy='9' r='3.3'/%3E%3Ccircle cx='13' cy='9' r='3.3'/%3E%3Crect x='6.4' y='6.4' width='5.2' height='5.2' transform='rotate(45 9 9)'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.ladder__bead.is-dominant::after {
+  background: var(--cinnabar);
+}
+
+/* The Base and the Ison: a larger knot tied in red. */
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+}
+
+.ladder__bead.is-base::after,
+.ladder__bead.is-ison::after {
+  background: var(--cinnabar);
+}
+
+.ladder--horizontal .ladder__bead {
+  margin: -9px 0 0;
+}
+
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  margin: -11px 0 0;
+}
+
+/* The cross the cord ends in, hanging a short length below the lowest knot. */
+.ladder__cross {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 20px;
+  height: 38px;
+  margin-left: -10px;
+  background: var(--cinnabar);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 30'%3E%3Cpath d='M8 0v8' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='9.6' r='1.6'/%3E%3Cpath d='M8 12v16M2.5 17.5h11' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='12.2' r='1.3'/%3E%3Ccircle cx='8' cy='28.2' r='1.3'/%3E%3Ccircle cx='2.2' cy='17.5' r='1.3'/%3E%3Ccircle cx='13.8' cy='17.5' r='1.3'/%3E%3C/svg%3E")
+    center top / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 30'%3E%3Cpath d='M8 0v8' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='9.6' r='1.6'/%3E%3Cpath d='M8 12v16M2.5 17.5h11' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='12.2' r='1.3'/%3E%3Ccircle cx='8' cy='28.2' r='1.3'/%3E%3Ccircle cx='2.2' cy='17.5' r='1.3'/%3E%3Ccircle cx='13.8' cy='17.5' r='1.3'/%3E%3C/svg%3E")
+    center top / contain no-repeat;
+  pointer-events: none;
+}
+
+.ladder--vertical.ladder--one-side .ladder__cross {
+  left: var(--rail-x);
+}
+
+/* On the horizontal keyboard the cord runs low to high from the left: the cross lies before its first knot. */
+.ladder--horizontal .ladder__cross {
+  left: 40px;
+  top: 50%;
+  margin: 0;
+  transform: translate(-100%, -50%) rotate(90deg) translate(0, -50%);
+  transform-origin: center;
+}
+
+.ladder--horizontal.ladder--one-side .ladder__cross {
+  top: calc(100% - var(--rail-y));
+}
+
+/* Room under the upright ladder for the cord's cross, taken from the ladder's own height. */
+.ladder--vertical {
+  --ladder-height: clamp(340px, 100svh - 300px - max(16px, env(safe-area-inset-top, 0px)), 740px);
+  margin-bottom: 48px;
+}
