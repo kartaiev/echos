@@ -812,15 +812,6 @@ a {
   font-weight: 600;
 }
 
-.setup__details {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.setup__detail {
-  white-space: nowrap;
-}
-
 /* Shown on a phone only, in place of the "Change" word: down while folded, up while open. */
 .setup__chevron {
   display: none;
