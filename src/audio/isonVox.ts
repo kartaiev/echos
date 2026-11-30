@@ -4,11 +4,13 @@ import type { PlayingSound } from "./AudioOutput";
  * The Ison's voice: a seven-voice male choir singing "o", built live from Web Audio nodes so it holds as long
  * as the student wants, on any pitch, and needs no recordings.
  *
- * - Seven male glottal voices are spread symmetrically around the Degree's pitch across the stereo field (with
- *   subtle arrival-time offsets and independent harmonic phases), each drifting gently and breathing at its own
- *   slow pace, so the ensemble stays centred strictly on the Degree.
- * - The choir passes through stereo male "o" formant resonators (F1, F2, F3) and a soft low-pass filter, then
- *   an opposing stereo chorus and a light stone room.
+ * - Seven male glottal voices sing the Degree's pitch in unison across the stereo field (with subtle arrival-time
+ *   offsets and independent harmonic phases), each with a faint tremor and a light breath of its own.
+ * - The choir passes through stereo male "o" formant resonators (F1, F2, F3) and a soft low-pass filter, then a
+ *   light stone room.
+ * - It holds level. The voices were once detuned and drifting around the pitch, with a swept stereo chorus after
+ *   them; voices a few cents apart beat against each other and the sweeping delay combed the sound, so the Ison
+ *   swelled and sank by 12 to 15 dB every few seconds. In unison, without the chorus, it moves by under 1 dB.
  * - Starting from silence swells in gently over 1.5 s; switching directly from one Degree to another while the
  *   Ison is already sounding crossfades in 80 ms so the pitch changes cleanly right on the beat even at quick tempi.
  */
@@ -36,13 +38,9 @@ const REVERB = 0.22;
 const WARMTH = 0.0;
 
 interface SingerSpec {
-  detuneCents: number;
   pan: number;
   haasDelayS: number;
   level: number;
-  driftRate1: number;
-  driftRate2: number;
-  driftCents: number;
   tremorHz: number;
   tremorCents: number;
   breathRateHz: number;
@@ -51,15 +49,15 @@ interface SingerSpec {
   isCenter?: boolean;
 }
 
-/** Seven male voices spread symmetrically around 0 cents (detune sum = 0). */
+/** Seven male voices in unison, spread across the stereo field. */
 const SINGERS: readonly SingerSpec[] = [
-  { detuneCents: -7.0, pan: -0.78, haasDelayS: 0.017, level: 0.82, driftRate1: 0.11, driftRate2: 0.27, driftCents: 1.25, tremorHz: 4.8, tremorCents: 0.38, breathRateHz: 0.095, breathDepth: 0.26, seed: 11 },
-  { detuneCents: -4.2, pan: -0.48, haasDelayS: 0.01, level: 0.92, driftRate1: 0.15, driftRate2: 0.33, driftCents: 1.1, tremorHz: 5.1, tremorCents: 0.35, breathRateHz: 0.135, breathDepth: 0.22, seed: 23 },
-  { detuneCents: -1.8, pan: -0.22, haasDelayS: 0.004, level: 1.0, driftRate1: 0.13, driftRate2: 0.31, driftCents: 0.9, tremorHz: 5.0, tremorCents: 0.3, breathRateHz: 0.165, breathDepth: 0.18, seed: 31 },
-  { detuneCents: 0, pan: 0, haasDelayS: 0, level: 1.0, driftRate1: 0.09, driftRate2: 0.24, driftCents: 0.55, tremorHz: 4.9, tremorCents: 0.25, breathRateHz: 0.115, breathDepth: 0.14, seed: 37, isCenter: true },
-  { detuneCents: 1.8, pan: 0.22, haasDelayS: 0.005, level: 1.0, driftRate1: 0.16, driftRate2: 0.36, driftCents: 0.9, tremorHz: 5.3, tremorCents: 0.3, breathRateHz: 0.145, breathDepth: 0.18, seed: 47 },
-  { detuneCents: 4.2, pan: 0.48, haasDelayS: 0.011, level: 0.92, driftRate1: 0.14, driftRate2: 0.29, driftCents: 1.1, tremorHz: 5.2, tremorCents: 0.35, breathRateHz: 0.125, breathDepth: 0.22, seed: 53 },
-  { detuneCents: 7.0, pan: 0.78, haasDelayS: 0.018, level: 0.82, driftRate1: 0.12, driftRate2: 0.34, driftCents: 1.25, tremorHz: 4.7, tremorCents: 0.38, breathRateHz: 0.105, breathDepth: 0.26, seed: 71 },
+  { pan: -0.78, haasDelayS: 0.017, level: 0.82, tremorHz: 4.8, tremorCents: 0.38, breathRateHz: 0.095, breathDepth: 0.078, seed: 11 },
+  { pan: -0.48, haasDelayS: 0.01, level: 0.92, tremorHz: 5.1, tremorCents: 0.35, breathRateHz: 0.135, breathDepth: 0.066, seed: 23 },
+  { pan: -0.22, haasDelayS: 0.004, level: 1.0, tremorHz: 5.0, tremorCents: 0.3, breathRateHz: 0.165, breathDepth: 0.054, seed: 31 },
+  { pan: 0, haasDelayS: 0, level: 1.0, tremorHz: 4.9, tremorCents: 0.25, breathRateHz: 0.115, breathDepth: 0.042, seed: 37, isCenter: true },
+  { pan: 0.22, haasDelayS: 0.005, level: 1.0, tremorHz: 5.3, tremorCents: 0.3, breathRateHz: 0.145, breathDepth: 0.054, seed: 47 },
+  { pan: 0.48, haasDelayS: 0.011, level: 0.92, tremorHz: 5.2, tremorCents: 0.35, breathRateHz: 0.125, breathDepth: 0.066, seed: 53 },
+  { pan: 0.78, haasDelayS: 0.018, level: 0.82, tremorHz: 4.7, tremorCents: 0.38, breathRateHz: 0.105, breathDepth: 0.078, seed: 71 },
 ];
 
 /** Remembers the Ison that just stopped so an immediate Degree switch crossfades cleanly in 80 ms. */
@@ -228,7 +226,6 @@ export function playIsonVox(
   const f3GainVal = 0.015 + BRIGHTNESS * BRIGHTNESS * 0.24;
   const centerLevel = 1.0 - WIDTH * 0.42;
   const outerLevel = WIDTH * 0.92;
-  const chorusWet = WIDTH * 0.52;
   const roomWet = REVERB * 1.1;
   const roomDry = 1.0 - REVERB * 0.24;
   const chestShelfDb = -2.5 + WARMTH * 10.0;
@@ -246,10 +243,6 @@ export function playIsonVox(
     const osc = ctx.createOscillator();
     osc.setPeriodicWave(glottalWave(ctx, frequency, singer.seed));
     osc.frequency.value = frequency;
-    osc.detune.value = singer.detuneCents;
-
-    sway(ctx, osc.detune, singer.driftRate1, singer.driftCents * 0.65, start, sources);
-    sway(ctx, osc.detune, singer.driftRate2, singer.driftCents * 0.35, start, sources);
     sway(ctx, osc.detune, singer.tremorHz, singer.tremorCents, start, sources);
 
     const voiceGain = ctx.createGain();
@@ -331,28 +324,6 @@ export function playIsonVox(
 
   tractOut.connect(warmthShelf).connect(velvetLP).connect(loudness).connect(swell).connect(envelope);
 
-  // Stereo-preserving opposing chorus.
-  const splitter = ctx.createChannelSplitter(2);
-  envelope.connect(splitter);
-  const chorusOut = ctx.createChannelMerger(2);
-  for (const [channel, direction] of [
-    [0, 1],
-    [1, -1],
-  ] as const) {
-    const drySide = ctx.createGain();
-    drySide.gain.value = 0.85;
-    splitter.connect(drySide, channel, 0);
-    drySide.connect(chorusOut, 0, channel);
-
-    const line = ctx.createDelay(0.05);
-    line.delayTime.value = 0.0068;
-    sway(ctx, line.delayTime, 0.26, 0.0023 * direction, start, sources);
-    const wetSide = ctx.createGain();
-    wetSide.gain.value = chorusWet;
-    splitter.connect(line, channel, 0);
-    line.connect(wetSide).connect(chorusOut, 0, channel);
-  }
-
   // Light stone room behind the choir.
   const preDelay = ctx.createDelay(0.1);
   preDelay.delayTime.value = 0.03;
@@ -364,8 +335,8 @@ export function playIsonVox(
   dryBus.gain.value = roomDry;
 
   const output = ctx.createGain();
-  chorusOut.connect(dryBus).connect(output);
-  chorusOut.connect(preDelay).connect(reverb).connect(wetGain).connect(output);
+  envelope.connect(dryBus).connect(output);
+  envelope.connect(preDelay).connect(reverb).connect(wetGain).connect(output);
   output.connect(destination);
 
   let stopped = false;

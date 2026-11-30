@@ -19,9 +19,9 @@ const CUT_OFF_S = 0.03;
 const VOLUME_GLIDE_S = 0.05;
 
 /**
- * Everything the page plays goes through one bus per context: raised so a phone speaker carries it (about 7 dB for a
- * Degree, 11 dB for the Ison at its usual volume, measured offline), then a limiter, so the Ison at full volume, a
- * Degree and the clicks sounding together stay under full scale instead of clipping.
+ * The Ison and the tones (Degrees, Intonations, Scales) go out through one bus per context: raised so a phone speaker
+ * carries it (about 7 dB for a Degree, 11 dB for the Ison at its usual volume, measured offline), then a limiter, so
+ * the Ison at full volume and a Degree sounding together stay under full scale instead of clipping.
  */
 const MASTER_GAIN = 2.5;
 const LIMIT_DB = -9;
@@ -46,14 +46,39 @@ function outputOf(ctx: BaseAudioContext): AudioNode {
 }
 
 /**
+ * The metronome goes around that limiter, straight out at a fixed level. Through it, every strike rose over the limit
+ * and pressed the Ison down for the limiter's release, so the Ison swelled and sank with the beat. The level is set so
+ * an accented strike (peak about 0.29) on top of the limited bus at its loudest (the Ison at full volume with a
+ * Degree) still stays under full scale: -0.75 dB at the worst, measured offline.
+ */
+const CLICK_LEVEL = 0.5;
+const clickBuses = new WeakMap<BaseAudioContext, AudioNode>();
+
+function clickOutputOf(ctx: BaseAudioContext): AudioNode {
+  let bus = clickBuses.get(ctx);
+  if (!bus) {
+    const gain = ctx.createGain();
+    gain.gain.value = CLICK_LEVEL;
+    gain.connect(ctx.destination);
+    bus = gain;
+    clickBuses.set(ctx, bus);
+  }
+  return bus;
+}
+
+/**
  * The metronome strikes a semantron, the wooden board struck to call to prayer: a mallet's short knock (filtered
  * noise) and the board's few uneven resonances (sines whose ratios are not harmonic, as a plank's are), each dying
  * away fast. The first chronos of a group is struck lower, harder and a little longer.
  */
 const BOARD_RATIOS = [1, 2.32, 4.07] as const;
 const BOARD_LEVELS = [1, 0.45, 0.2] as const;
-const STRIKE = { hz: 640, gain: 0.32, decayS: 0.09 };
-const ACCENT_STRIKE = { hz: 470, gain: 0.5, decayS: 0.13 };
+/*
+ * High and short, above the Ison and the Degrees: struck at 640 and 470 Hz for 90 to 130 ms, the board sat in their
+ * range and covered them on every chronos.
+ */
+const STRIKE = { hz: 1050, gain: 0.32, decayS: 0.05 };
+const ACCENT_STRIKE = { hz: 820, gain: 0.5, decayS: 0.07 };
 const KNOCK_HZ = 2400;
 const KNOCK_DECAY_S = 0.018;
 /** The first click waits a moment so its attack is not cut off. */
@@ -553,7 +578,7 @@ function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): Playing
     ctx = next;
     first = ctx.currentTime + FIRST_CLICK_DELAY_S;
     output = ctx.createGain();
-    output.connect(outputOf(ctx));
+    output.connect(clickOutputOf(ctx));
     index = 0;
     schedule();
     timer = window.setInterval(schedule, SCHEDULER_INTERVAL_MS);

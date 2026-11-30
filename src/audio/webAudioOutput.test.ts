@@ -319,7 +319,7 @@ describe("Web Audio output after an app switch", () => {
 
     const strikes = fundamentals(oscillators);
     expect(strikes.length).toBeGreaterThan(1);
-    expect(strikes.every((hz) => hz === 640)).toBe(true);
+    expect(strikes.every((hz) => hz === 1050)).toBe(true);
   });
 
   it("brings the metronome back on a fresh context the same way, with no Ison sounding", async () => {
@@ -341,7 +341,7 @@ describe("Web Audio output after an app switch", () => {
     // The first click of the group is placed on the fresh context at once.
     expect(oscillators.length).toBeGreaterThan(clicksBefore);
     // The accented strike: the board's fundamental is lower.
-    expect(oscillators[clicksBefore]!.frequency.value).toBe(470);
+    expect(oscillators[clicksBefore]!.frequency.value).toBe(820);
     expect(output.isRunning()).toBe(true);
   });
 
