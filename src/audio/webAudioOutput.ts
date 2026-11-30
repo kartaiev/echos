@@ -1,6 +1,6 @@
 import type { AudioOutput, ClickTrackRequest, PlayingClickTrack, PlayingSound, SoundRequest } from "./AudioOutput";
 import { applyAudioSession, audioSession, renewAudioSession } from "./audioSession";
-import { loadIsonChoir, playIsonVox } from "./isonVox";
+import { playIsonVox } from "./isonVox";
 import { logSound } from "./soundLog";
 
 /**
@@ -19,44 +19,14 @@ const CUT_OFF_S = 0.03;
 const VOLUME_GLIDE_S = 0.05;
 
 /**
- * Three ways out per context, which meet only at a safety limiter just under full scale.
- *
- * - The tones (Degrees, Intonations, Scales): raised so a phone speaker carries them, then a limiter of their own.
- * - The Ison: evened out in its own voice (`isonVox.ts`), then straight out. It once shared the tones' limiter, and
- *   every Degree pressed it down by about 4 dB (6 at the worst) for as long as it sounded, so the Ison sank whenever
- *   the student sang; the limiting also flattened its volume, so 0.6 and 1 differed by under half a decibel.
- * - The metronome: straight out at a fixed level. Through a shared limiter every strike pressed the Ison down with
- *   the beat.
- *
- * The levels leave room for all three at once: with the Ison at full volume, Degrees and the metronome, the sum
- * peaks about -1.7 dB, measured offline. Where peaks of all three still meet, the safety limiter, which sits above
- * everything else, takes them off for a moment; under it the Ison moves by well under a decibel.
+ * The Ison and the tones (Degrees, Intonations, Scales) go out through one bus per context: raised so a phone speaker
+ * carries it (about 7 dB for a Degree, 11 dB for the Ison at its usual volume, measured offline), then a limiter, so
+ * the Ison at full volume and a Degree sounding together stay under full scale instead of clipping.
  */
 const MASTER_GAIN = 2.5;
 const LIMIT_DB = -9;
-const TONES_TRIM = 0.6;
-const ISON_LEVEL = 1;
-const CLICK_LEVEL = 0.25;
-const SAFETY_DB = -1;
-
-const masters = new WeakMap<BaseAudioContext, AudioNode>();
-function masterOf(ctx: BaseAudioContext): AudioNode {
-  let master = masters.get(ctx);
-  if (!master) {
-    const safety = ctx.createDynamicsCompressor();
-    safety.threshold.value = SAFETY_DB;
-    safety.knee.value = 0;
-    safety.ratio.value = 20;
-    safety.attack.value = 0.001;
-    safety.release.value = 0.05;
-    safety.connect(ctx.destination);
-    master = safety;
-    masters.set(ctx, master);
-  }
-  return master;
-}
-
 const buses = new WeakMap<BaseAudioContext, AudioNode>();
+
 function outputOf(ctx: BaseAudioContext): AudioNode {
   let bus = buses.get(ctx);
   if (!bus) {
@@ -68,35 +38,28 @@ function outputOf(ctx: BaseAudioContext): AudioNode {
     limiter.ratio.value = 20;
     limiter.attack.value = 0.001;
     limiter.release.value = 0.2;
-    const trim = ctx.createGain();
-    trim.gain.value = TONES_TRIM;
-    gain.connect(limiter).connect(trim).connect(masterOf(ctx));
+    gain.connect(limiter).connect(ctx.destination);
     bus = gain;
     buses.set(ctx, bus);
   }
   return bus;
 }
 
-const isonBuses = new WeakMap<BaseAudioContext, AudioNode>();
-function isonOutputOf(ctx: BaseAudioContext): AudioNode {
-  let bus = isonBuses.get(ctx);
-  if (!bus) {
-    const gain = ctx.createGain();
-    gain.gain.value = ISON_LEVEL;
-    gain.connect(masterOf(ctx));
-    bus = gain;
-    isonBuses.set(ctx, bus);
-  }
-  return bus;
-}
-
+/**
+ * The metronome goes around that limiter, straight out at a fixed level. Through it, every strike rose over the limit
+ * and pressed the Ison down for the limiter's release, so the Ison swelled and sank with the beat. The level is set so
+ * an accented strike (peak about 0.29) on top of the limited bus at its loudest (the Ison at full volume with a
+ * Degree) still stays under full scale: -0.75 dB at the worst, measured offline.
+ */
+const CLICK_LEVEL = 0.5;
 const clickBuses = new WeakMap<BaseAudioContext, AudioNode>();
+
 function clickOutputOf(ctx: BaseAudioContext): AudioNode {
   let bus = clickBuses.get(ctx);
   if (!bus) {
     const gain = ctx.createGain();
     gain.gain.value = CLICK_LEVEL;
-    gain.connect(masterOf(ctx));
+    gain.connect(ctx.destination);
     bus = gain;
     clickBuses.set(ctx, bus);
   }
@@ -111,11 +74,10 @@ function clickOutputOf(ctx: BaseAudioContext): AudioNode {
 const BOARD_RATIOS = [1, 2.32, 4.07] as const;
 const BOARD_LEVELS = [1, 0.45, 0.2] as const;
 /*
- * High and short, above the Ison and the Degrees: struck at 640 and 470 Hz for 90 to 130 ms, the board sat in their
- * range and covered them on every chronos.
+ * The board's first, lower voice, chosen by ear over a higher, shorter strike (1050 and 820 Hz for 50 and 70 ms).
  */
-const STRIKE = { hz: 1050, gain: 0.32, decayS: 0.05 };
-const ACCENT_STRIKE = { hz: 820, gain: 0.5, decayS: 0.07 };
+const STRIKE = { hz: 640, gain: 0.32, decayS: 0.09 };
+const ACCENT_STRIKE = { hz: 470, gain: 0.5, decayS: 0.13 };
 const KNOCK_HZ = 2400;
 const KNOCK_DECAY_S = 0.018;
 /** The first click waits a moment so its attack is not cut off. */
@@ -352,8 +314,6 @@ function makeContext(why: string, gesture: string | null = null, active = false)
     }
   } else madeIn = null;
   contextNumbers.set(ctx, ++contextsMade);
-  // The Ison's recorded choir, fetched now so it is ready by the time the student holds a Degree.
-  loadIsonChoir(ctx);
   const via = gesture ? ` via ${gesture}${activation()}` : "";
   logSound(`${nameOf(ctx)} made (${why}${via}), ${ctx.state}, session ${sessionState()}`);
   watchState(ctx);
@@ -712,7 +672,7 @@ function playTone(ctx: AudioContext, sound: SoundRequest): PlayingSound {
 
 /** One sound on a given context: the Ison's vox, or the soft tone. */
 function playVoice(ctx: AudioContext, sound: SoundRequest): PlayingSound {
-  return sound.kind === "ison" ? playIsonVox(ctx, sound.frequency, sound.volume, sound.startMs, isonOutputOf(ctx)) : playTone(ctx, sound);
+  return sound.kind === "ison" ? playIsonVox(ctx, sound.frequency, sound.volume, sound.startMs, outputOf(ctx)) : playTone(ctx, sound);
 }
 
 /** Real sound in the browser. */
