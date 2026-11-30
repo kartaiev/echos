@@ -2,17 +2,17 @@ import type { PlayingSound } from "./AudioOutput";
 import isonChoirUrl from "../assets/ison/ison-choir.m4a?url";
 
 /**
- * The Ison's voice: a recorded bass choir holding the drone, with a seven-voice male choir built live from Web Audio
- * nodes doubling it an octave above. It holds as long as the student wants, on any pitch.
+ * The Ison's voice: a seven-voice male choir built live from Web Audio nodes singing the Degree, with a recorded bass
+ * choir an octave below it. It holds as long as the student wants, on any pitch.
  *
  * - The bass choir is a recording looped seamlessly: a low male choir on D2. Its slow wander of about 20 cents was
  *   steadied to within 2 and its slow swells of about 3 dB evened out, with a two-second crossfade where the loop
- *   joins. It is played faster or slower to reach the Degree, moved by octaves so it never shifts more than half an
- *   octave from where it was sung (beyond that the voices start to sound too small or too thick), so it always
- *   sounds as a bass.
- * - The built choir sings exactly one octave above the bass choir, quieter, like the higher voices of a choir
- *   doubling the basses' drone. Until the recording has loaded (a moment after the first touch), or where the
- *   browser cannot decode it, the built choir sings the Degree alone at its own pitch.
+ *   joins. It is played faster or slower to sound one octave below the Degree. It was once also moved by octaves to
+ *   stay near where it was sung, but then the Ison fell an octave as the Degrees rose past G#3; now it fades out
+ *   instead where it would have to move too far (see `bassWeight`), and the built choir alone carries the Ison there.
+ * - The built choir always sings the Degree itself: quietly over the bass where the recording sounds, at full level
+ *   where it does not, and alone until the recording has loaded (a moment after the first touch) or where the
+ *   browser cannot decode it.
  * - Seven built male glottal voices sing in unison across the stereo field (with subtle arrival-time offsets and
  *   independent harmonic phases), each with a faint tremor and a light breath of its own, through stereo male "o"
  *   formant resonators (F1, F2, F3) and a soft low-pass filter. Both choirs then share a light stone room.
@@ -54,12 +54,25 @@ export function loadIsonChoir(ctx: BaseAudioContext) {
     });
 }
 
-/** How fast to play the recording for `frequency`: moved by octaves to within half an octave of D2. */
-function choirRate(frequency: number): number {
-  let rate = frequency / CHOIR_HZ;
-  while (rate >= Math.SQRT2) rate /= 2;
-  while (rate < Math.SQRT1_2) rate *= 2;
-  return rate;
+/** How fast to play the recording so it sounds one octave below `frequency`. */
+function bassRate(frequency: number): number {
+  return frequency / (2 * CHOIR_HZ);
+}
+
+/**
+ * How much of the recording to use at a playback rate: all of it within about half an octave of where it was sung,
+ * fading out further away (gone an octave up or a little more down), where the voices would sound too small or too
+ * thick. It is never moved by an octave to stay in range, so the Ison always rises and falls with the Degree.
+ */
+const BASS_FULL_SEMITONES = [-6, 6.5] as const;
+const BASS_GONE_SEMITONES = [-14, 12] as const;
+export function bassWeight(rate: number): number {
+  const st = 12 * Math.log2(rate);
+  const [fullLow, fullHigh] = BASS_FULL_SEMITONES;
+  const [goneLow, goneHigh] = BASS_GONE_SEMITONES;
+  if (st < fullLow) return Math.max(0, (st - goneLow) / (fullLow - goneLow));
+  if (st > fullHigh) return Math.max(0, (goneHigh - st) / (goneHigh - fullHigh));
+  return 1;
 }
 
 /** Gentle swell from silence; fast legato crossfade when moving to another Degree while sounding. */
@@ -265,19 +278,16 @@ export function playIsonVox(
   }
   lastStopped = null;
 
-  // With the recording, the built choir doubles it an octave above; without it, the built choir sings the Degree.
+  // The built choir sings the Degree; the recording, where it is in range, sings an octave below it.
   const recorded = choir;
   if (!recorded) loadIsonChoir(ctx);
-  const rate = choirRate(frequency);
-  const builtHz = recorded ? 2 * CHOIR_HZ * rate : frequency;
-  return singIson(ctx, builtHz, recorded, rate, volume, start, legato, destination, sources);
+  return singIson(ctx, frequency, recorded, volume, start, legato, destination, sources);
 }
 
 function singIson(
   ctx: BaseAudioContext,
   frequency: number,
   recorded: AudioBuffer | null,
-  rate: number,
   volume: number,
   start: number,
   legato: boolean,
@@ -380,10 +390,13 @@ function singIson(
   const loudness = ctx.createGain();
   loudness.gain.value = volume;
 
+  const rate = bassRate(frequency);
+  const bassShare = recorded ? bassWeight(rate) : 0;
+  // As the recording fades out, the built choir takes over its loudness.
   const built = ctx.createGain();
-  built.gain.value = recorded ? DOUBLING_GAIN : 1;
+  built.gain.value = DOUBLING_GAIN + (1 - DOUBLING_GAIN) * (1 - bassShare);
 
-  if (recorded) {
+  if (recorded && bassShare > 0) {
     const bass = ctx.createBufferSource();
     bass.buffer = recorded;
     bass.loop = true;
@@ -391,7 +404,7 @@ function singIson(
     bass.loopEnd = CHOIR_LOOP_START_S + CHOIR_LOOP_S;
     bass.playbackRate.value = rate;
     const bassGain = ctx.createGain();
-    bassGain.gain.value = CHOIR_GAIN;
+    bassGain.gain.value = CHOIR_GAIN * bassShare;
     bass.connect(bassGain).connect(loudness);
     bass.start(start, CHOIR_LOOP_START_S);
     sources.push(bass);

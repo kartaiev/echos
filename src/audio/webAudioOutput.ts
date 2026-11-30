@@ -21,10 +21,14 @@ const VOLUME_GLIDE_S = 0.05;
 /**
  * The Ison and the tones (Degrees, Intonations, Scales) go out through one bus per context: raised so a phone speaker
  * carries it (about 7 dB for a Degree, 11 dB for the Ison at its usual volume, measured offline), then a limiter, so
- * the Ison at full volume and a Degree sounding together stay under full scale instead of clipping.
+ * the Ison at full volume and a Degree sounding together stay under full scale instead of clipping. The limiter's own
+ * make-up gain lifts them back to about -2 dB, though, which left no room for the metronome on top: the sum touched
+ * full scale on each strike, and a phone presses everything down when it does, so the Ison swelled and sank with the
+ * beat. A trim after the limiter keeps them about 2 dB lower.
  */
 const MASTER_GAIN = 2.5;
 const LIMIT_DB = -9;
+const TRIM = 0.8;
 const buses = new WeakMap<BaseAudioContext, AudioNode>();
 
 function outputOf(ctx: BaseAudioContext): AudioNode {
@@ -38,7 +42,9 @@ function outputOf(ctx: BaseAudioContext): AudioNode {
     limiter.ratio.value = 20;
     limiter.attack.value = 0.001;
     limiter.release.value = 0.2;
-    gain.connect(limiter).connect(ctx.destination);
+    const trim = ctx.createGain();
+    trim.gain.value = TRIM;
+    gain.connect(limiter).connect(trim).connect(ctx.destination);
     bus = gain;
     buses.set(ctx, bus);
   }
@@ -47,11 +53,11 @@ function outputOf(ctx: BaseAudioContext): AudioNode {
 
 /**
  * The metronome goes around that limiter, straight out at a fixed level. Through it, every strike rose over the limit
- * and pressed the Ison down for the limiter's release, so the Ison swelled and sank with the beat. The level is set so
- * an accented strike (peak about 0.29) on top of the limited bus at its loudest (the Ison at full volume with a
- * Degree) still stays under full scale: -0.75 dB at the worst, measured offline.
+ * and pressed the Ison down for the limiter's release, so the Ison swelled and sank with the beat. It sits low enough
+ * that strikes over the Ison at full volume with a Degree peak at -2.2 dB at the worst (they reached full scale at
+ * 0.5), measured offline, and they cover the other sounds less.
  */
-const CLICK_LEVEL = 0.5;
+const CLICK_LEVEL = 0.3;
 const clickBuses = new WeakMap<BaseAudioContext, AudioNode>();
 
 function clickOutputOf(ctx: BaseAudioContext): AudioNode {
