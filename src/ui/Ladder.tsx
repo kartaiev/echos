@@ -295,6 +295,9 @@ export function Ladder(props: LadderProps) {
           // The keys are sized to the closest pair on one side, which depends on how many moria the ladder spans.
           ["--moria-span" as string]: highestMoria - lowestMoria,
           ["--steps" as string]: steps,
+          // How far inside the ladder its top and bottom keys stand, so the page can keep the same gap to them in every Mode.
+          ["--top-room" as string]: 1 - Math.max(...places.map((p) => p.key)),
+          ["--bottom-room" as string]: Math.min(...places.map((p) => p.key)),
         }}
       >
         {/* How to play it, for those who cannot see the rings: a tap plays, a hold sets the Ison. */}
