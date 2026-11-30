@@ -18,9 +18,10 @@ import isonChoirUrl from "../assets/ison/ison-choir.m4a?url";
  *   the stereo field through male "o" formant resonators and a soft low-pass filter. Its voices were once detuned and
  *   drifting with a swept chorus after them, and the Ison swelled and sank by 12 to 15 dB every few seconds; in
  *   unison they move by under 1 dB.
- * - All of it shares a light stone room, then is evened out by a limiter of its own at the end of its voice. Its
- *   volume comes after that, so the volume is heard in full and nothing else that sounds can press it down (see
- *   `webAudioOutput.ts`).
+ * - The recordings carry the room they were sung in, and only the built choir is given a light stone room: a second
+ *   room behind the recordings was far too much reverberation. Then it is evened out by a limiter of its own at the
+ *   end of its voice. Its volume comes after that, so the volume is heard in full and nothing else that sounds can
+ *   press it down (see `webAudioOutput.ts`).
  * - Starting from silence swells in gently over 1.5 s; switching directly from one Degree to another while the
  *   Ison is already sounding crossfades in 80 ms so the pitch changes cleanly right on the beat even at quick tempi.
  */
@@ -501,21 +502,23 @@ function singIson(
 
   voices.connect(swell).connect(envelope);
 
-  // Light stone room behind the choirs.
-  const roomWet = REVERB * 1.1;
-  const roomDry = 1.0 - REVERB * 0.24;
-  const preDelay = ctx.createDelay(0.1);
-  preDelay.delayTime.value = 0.03;
-  const reverb = ctx.createConvolver();
-  reverb.buffer = room(ctx);
-  const wetGain = ctx.createGain();
-  wetGain.gain.value = roomWet;
-  const dryBus = ctx.createGain();
-  dryBus.gain.value = roomDry;
-
   const output = ctx.createGain();
-  envelope.connect(dryBus).connect(output);
-  envelope.connect(preDelay).connect(reverb).connect(wetGain).connect(output);
+  if (choir) {
+    // The recordings carry the room they were sung in; a second room behind them was far too much reverberation.
+    envelope.connect(output);
+  } else {
+    // Light stone room behind the built choir.
+    const preDelay = ctx.createDelay(0.1);
+    preDelay.delayTime.value = 0.03;
+    const reverb = ctx.createConvolver();
+    reverb.buffer = room(ctx);
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = REVERB * 1.1;
+    const dryBus = ctx.createGain();
+    dryBus.gain.value = 1.0 - REVERB * 0.24;
+    envelope.connect(dryBus).connect(output);
+    envelope.connect(preDelay).connect(reverb).connect(wetGain).connect(output);
+  }
 
   // The Ison is evened out on its own, then given its volume: it no longer shares a limiter with the Degrees, which
   // pressed it down whenever one sounded, and the volume, set after the limiting, is heard in full.
