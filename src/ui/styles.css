@@ -2619,3 +2619,157 @@ a {
   --ladder-height: clamp(340px, 100svh - 300px - max(16px, env(safe-area-inset-top, 0px)), 740px);
   margin-bottom: 48px;
 }
+
+/*
+ * The rope itself, from a rendered prayer rope cut into its parts (src/assets/rope): a two-ply wool cord drawn as
+ * one repeating twist, the woven knot, and the woven cross. Black wool for the Degrees, red wool for the Base and
+ * the Ison, as the marker knots of a real rope.
+ */
+.ladder__rail,
+.ladder--horizontal .ladder__rail {
+  -webkit-mask: none;
+  mask: none;
+  background: url("../assets/rope/cord-wool.png") center bottom / 15px auto repeat-y;
+}
+
+.ladder__rail {
+  width: 16px;
+  margin-left: -8px;
+}
+
+.ladder--horizontal .ladder__rail {
+  height: 16px;
+  margin: -8px 0 0;
+  background: url("../assets/rope/cord-wool-h.png") left center / auto 15px repeat-x;
+}
+
+.ladder__bead,
+.ladder__bead.is-dominant,
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 34px;
+  height: 26px;
+  margin-left: -17px;
+  border-radius: 0;
+  background: url("../assets/rope/knot-wool.png") center / contain no-repeat;
+}
+
+.ladder__bead::after {
+  content: none;
+}
+
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  background-image: url("../assets/rope/knot-red.png");
+}
+
+.ladder--horizontal .ladder__bead,
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  width: 26px;
+  height: 34px;
+  margin: -17px 0 0;
+  background-image: url("../assets/rope/knot-wool-h.png");
+}
+
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  background-image: url("../assets/rope/knot-red-h.png");
+}
+
+.ladder__cross {
+  width: 36px;
+  height: 57px;
+  margin: -4px 0 0 -18px;
+  -webkit-mask: none;
+  mask: none;
+  background: url("../assets/rope/cross-wool.png") center top / contain no-repeat;
+}
+
+.ladder--horizontal .ladder__cross {
+  width: 57px;
+  height: 36px;
+  margin: 0;
+  transform: translate(calc(-100% + 4px), -50%);
+  background: url("../assets/rope/cross-wool-h.png") right center / contain no-repeat;
+}
+
+.ladder--vertical {
+  --ladder-height: clamp(330px, 100svh - 314px - max(16px, env(safe-area-inset-top, 0px)), 730px);
+  margin-bottom: 62px;
+}
+
+.ladder--vertical .ladder__interval {
+  transform: translate(12px, 50%);
+}
+
+.ladder--horizontal .ladder__interval {
+  top: calc(50% + 11px);
+}
+
+.ladder__voice-knots {
+  width: 10px;
+  margin-left: -5px;
+  background-size: 10px calc(var(--ladder-height) / var(--moria-span, 130));
+}
+
+/* Sized so the cord shows between the closest Degrees: a finer cord, a knot a little wider than a fingertip's mark. */
+.ladder__rail {
+  width: 12px;
+  margin-left: -6px;
+  background-size: 11px auto;
+}
+
+.ladder--horizontal .ladder__rail {
+  height: 12px;
+  margin: -6px 0 0;
+  background-size: auto 11px;
+}
+
+.ladder__bead,
+.ladder__bead.is-dominant,
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 26px;
+  height: 20px;
+  margin-left: -13px;
+}
+
+.ladder--horizontal .ladder__bead,
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  width: 20px;
+  height: 26px;
+  margin: -13px 0 0;
+}
+
+.ladder__cross {
+  width: 30px;
+  height: 47px;
+  margin: -2px 0 0 -15px;
+}
+
+.ladder--horizontal .ladder__cross {
+  width: 47px;
+  height: 30px;
+  margin: 0;
+}
+
+.ladder--vertical .ladder__interval {
+  transform: translate(15px, 50%);
+}
+
+/* Black wool on a black ground: in the dark theme the wool catches a little more light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ladder__rail,
+  :root:not([data-theme="light"]) .ladder__bead:not(.is-base, .is-ison),
+  :root:not([data-theme="light"]) .ladder__cross {
+    filter: brightness(1.45);
+  }
+}
+
+:root[data-theme="dark"] .ladder__rail,
+:root[data-theme="dark"] .ladder__bead:not(.is-base, .is-ison),
+:root[data-theme="dark"] .ladder__cross {
+  filter: brightness(1.45);
+}
