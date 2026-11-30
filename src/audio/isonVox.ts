@@ -7,9 +7,11 @@ import isonChoirUrl from "../assets/ison/ison-choir.m4a?url";
  *
  * - The bass choir is a recording looped seamlessly: a low male choir on D2. Its slow wander of about 20 cents was
  *   steadied to within 2 and its slow swells of about 3 dB evened out, with a two-second crossfade where the loop
- *   joins. It is played faster or slower to sound one octave below the Degree. It was once also moved by octaves to
- *   stay near where it was sung, but then the Ison fell an octave as the Degrees rose past G#3; now it fades out
- *   instead where it would have to move too far (see `bassWeight`), and the built choir alone carries the Ison there.
+ *   joins. It always sounds one octave below the Degree: raised by whole octaves with its vowel kept (see
+ *   `bassVoicing`), then played at most half an octave faster or slower. It was once moved by octaves the other way,
+ *   to stay near where it was sung, and the Ison fell an octave as the Degrees rose past G#3; then, only played
+ *   faster, it had to fade out above the upper Ni and left the built choir alone there. Only below about G#2 and
+ *   above about A5 does it still fade out (see `bassWeight`).
  * - The built choir always sings the Degree itself: quietly over the bass where the recording sounds, at full level
  *   where it does not, and alone until the recording has loaded (a moment after the first touch) or where the
  *   browser cannot decode it.
@@ -54,9 +56,22 @@ export function loadIsonChoir(ctx: BaseAudioContext) {
     });
 }
 
-/** How fast to play the recording so it sounds one octave below `frequency`. */
-function bassRate(frequency: number): number {
-  return frequency / (2 * CHOIR_HZ);
+/**
+ * The recording raised by octaves with its vowel kept, so it stays a sung voice high up instead of turning thin and
+ * quick as it does when only played faster. Added to itself delayed by a half (or each quarter) of its period, only
+ * every second (or fourth) harmonic survives: the pitch rises one (or two) octaves while those harmonics keep the
+ * strengths the singers' vowel gave them. Each step up keeps less of the sound (4.1 and 9.4 dB less, measured offline),
+ * so it is raised back by that much.
+ */
+const BASS_MAX_OCTAVES_UP = 2;
+const OCTAVE_UP_GAINS = [1, 1.6, 2.9] as const;
+
+/** How the recording sounds one octave below `frequency`: raised by whole octaves, then played a little faster or slower. */
+export function bassVoicing(frequency: number): { octavesUp: number; rate: number; share: number } {
+  const target = frequency / 2;
+  const octavesUp = Math.min(BASS_MAX_OCTAVES_UP, Math.max(0, Math.round(Math.log2(target / CHOIR_HZ))));
+  const rate = target / (CHOIR_HZ * 2 ** octavesUp);
+  return { octavesUp, rate, share: bassWeight(rate) };
 }
 
 /**
@@ -390,8 +405,8 @@ function singIson(
   const loudness = ctx.createGain();
   loudness.gain.value = volume;
 
-  const rate = bassRate(frequency);
-  const bassShare = recorded ? bassWeight(rate) : 0;
+  const voicing = bassVoicing(frequency);
+  const bassShare = recorded ? voicing.share : 0;
   // As the recording fades out, the built choir takes over its loudness.
   const built = ctx.createGain();
   built.gain.value = DOUBLING_GAIN + (1 - DOUBLING_GAIN) * (1 - bassShare);
@@ -402,10 +417,24 @@ function singIson(
     bass.loop = true;
     bass.loopStart = CHOIR_LOOP_START_S;
     bass.loopEnd = CHOIR_LOOP_START_S + CHOIR_LOOP_S;
-    bass.playbackRate.value = rate;
+    bass.playbackRate.value = voicing.rate;
     const bassGain = ctx.createGain();
-    bassGain.gain.value = CHOIR_GAIN * bassShare;
-    bass.connect(bassGain).connect(loudness);
+    bassGain.gain.value = CHOIR_GAIN * bassShare * OCTAVE_UP_GAINS[voicing.octavesUp]!;
+    // Taps spread evenly over one period of the recording as played.
+    const taps = 2 ** voicing.octavesUp;
+    const periodS = 1 / (CHOIR_HZ * voicing.rate);
+    for (let k = 0; k < taps; k++) {
+      const tap = ctx.createGain();
+      tap.gain.value = 1 / taps;
+      if (k === 0) bass.connect(tap);
+      else {
+        const delay = ctx.createDelay(0.05);
+        delay.delayTime.value = (k * periodS) / taps;
+        bass.connect(delay).connect(tap);
+      }
+      tap.connect(bassGain);
+    }
+    bassGain.connect(loudness);
     bass.start(start, CHOIR_LOOP_START_S);
     sources.push(bass);
   }
