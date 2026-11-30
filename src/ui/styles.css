@@ -2824,3 +2824,18 @@ a {
   --key-h: min(48px, var(--one-height) / var(--steps) - 6px);
   --box-h: var(--one-height);
 }
+
+/* Each Mode's sign, in Neanes, at the head of its card on the Modes page: every sign fitted to one box, centred. */
+.mode-card__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mode-card__sign {
+  flex: none;
+  width: 56px;
+  height: 44px;
+  font-family: "Neanes", serif;
+  fill: var(--cinnabar);
+}
