@@ -19,40 +19,51 @@ const CUT_OFF_S = 0.03;
 const VOLUME_GLIDE_S = 0.05;
 
 /**
- * What the page plays goes out through three buses per context, raised so a phone speaker carries it (about 7 dB
- * for a Degree, 11 dB for the Ison at its usual volume, measured offline), each with a limiter of its own: the Ison,
- * the tones (Degrees, Intonations, Scales), and the metronome. On one shared limiter each pressed the others down:
- * every semantron strike made the Ison swell and sink with the beat, and the Ison's slow sway made a Degree pulse
- * beside it. Apart, each stays level; the three limits together (-10, -10 and -9 dB) stay under full scale.
+ * The Ison and the tones (Degrees, Intonations, Scales) go out through one bus per context: raised so a phone speaker
+ * carries it (about 7 dB for a Degree, 11 dB for the Ison at its usual volume, measured offline), then a limiter, so
+ * the Ison at full volume and a Degree sounding together stay under full scale instead of clipping.
  */
 const MASTER_GAIN = 2.5;
-type Bus = "tones" | "ison" | "clicks";
-const BUS_LIMIT_DB: Record<Bus, number> = { tones: -10, ison: -10, clicks: -9 };
-/** The strikes are short: their limiter lets go quickly. */
-const BUS_RELEASE_S: Record<Bus, number> = { tones: 0.2, ison: 0.2, clicks: 0.05 };
-const buses = new WeakMap<BaseAudioContext, Map<Bus, AudioNode>>();
+const LIMIT_DB = -9;
+const buses = new WeakMap<BaseAudioContext, AudioNode>();
 
-function outputOf(ctx: BaseAudioContext, bus: Bus = "tones"): AudioNode {
-  let ofContext = buses.get(ctx);
-  if (!ofContext) {
-    ofContext = new Map();
-    buses.set(ctx, ofContext);
-  }
-  let node = ofContext.get(bus);
-  if (!node) {
+function outputOf(ctx: BaseAudioContext): AudioNode {
+  let bus = buses.get(ctx);
+  if (!bus) {
     const gain = ctx.createGain();
     gain.gain.value = MASTER_GAIN;
     const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = BUS_LIMIT_DB[bus];
+    limiter.threshold.value = LIMIT_DB;
     limiter.knee.value = 0;
     limiter.ratio.value = 20;
     limiter.attack.value = 0.001;
-    limiter.release.value = BUS_RELEASE_S[bus];
+    limiter.release.value = 0.2;
     gain.connect(limiter).connect(ctx.destination);
-    node = gain;
-    ofContext.set(bus, node);
+    bus = gain;
+    buses.set(ctx, bus);
   }
-  return node;
+  return bus;
+}
+
+/**
+ * The metronome goes around that limiter, straight out at a fixed level. Through it, every strike rose over the limit
+ * and pressed the Ison down for the limiter's release, so the Ison swelled and sank with the beat. The level is set so
+ * an accented strike (peak about 0.29) on top of the limited bus at its loudest (the Ison at full volume with a
+ * Degree) still stays under full scale: -0.75 dB at the worst, measured offline.
+ */
+const CLICK_LEVEL = 0.5;
+const clickBuses = new WeakMap<BaseAudioContext, AudioNode>();
+
+function clickOutputOf(ctx: BaseAudioContext): AudioNode {
+  let bus = clickBuses.get(ctx);
+  if (!bus) {
+    const gain = ctx.createGain();
+    gain.gain.value = CLICK_LEVEL;
+    gain.connect(ctx.destination);
+    bus = gain;
+    clickBuses.set(ctx, bus);
+  }
+  return bus;
 }
 
 /**
@@ -563,7 +574,7 @@ function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): Playing
     ctx = next;
     first = ctx.currentTime + FIRST_CLICK_DELAY_S;
     output = ctx.createGain();
-    output.connect(outputOf(ctx, "clicks"));
+    output.connect(clickOutputOf(ctx));
     index = 0;
     schedule();
     timer = window.setInterval(schedule, SCHEDULER_INTERVAL_MS);
@@ -658,7 +669,7 @@ function playTone(ctx: AudioContext, sound: SoundRequest): PlayingSound {
 
 /** One sound on a given context: the Ison's vox, or the soft tone. */
 function playVoice(ctx: AudioContext, sound: SoundRequest): PlayingSound {
-  return sound.kind === "ison" ? playIsonVox(ctx, sound.frequency, sound.volume, sound.startMs, outputOf(ctx, "ison")) : playTone(ctx, sound);
+  return sound.kind === "ison" ? playIsonVox(ctx, sound.frequency, sound.volume, sound.startMs, outputOf(ctx)) : playTone(ctx, sound);
 }
 
 /** Real sound in the browser. */
