@@ -2773,3 +2773,105 @@ a {
 :root[data-theme="dark"] .ladder__cross {
   filter: brightness(1.45);
 }
+
+/*
+ * A finer rope: a slender cord and small knots, and at its end a small cross of fine metal rather than wool, three-barred
+ * with the slanted foot, hung from a ring on a thread.
+ */
+.ladder__rail {
+  width: 8px;
+  margin-left: -4px;
+  background-size: 7px auto;
+}
+
+.ladder--horizontal .ladder__rail {
+  height: 8px;
+  margin: -4px 0 0;
+  background-size: auto 7px;
+}
+
+.ladder__bead,
+.ladder__bead.is-dominant,
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 19px;
+  height: 15px;
+  margin-left: -9.5px;
+}
+
+.ladder--horizontal .ladder__bead,
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  width: 15px;
+  height: 19px;
+  margin: -9.5px 0 0;
+}
+
+:root {
+  --metal: #3b342d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --metal: #bdb3a6;
+  }
+}
+
+:root[data-theme="dark"] {
+  --metal: #bdb3a6;
+}
+
+.ladder__cross,
+.ladder--horizontal .ladder__cross {
+  width: 14px;
+  height: 32px;
+  margin: 0 0 0 -7px;
+  background: var(--metal);
+  filter: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M7 0v6.2' stroke-width='0.9'/%3E%3Ccircle cx='7' cy='7.6' r='1.4' stroke-width='0.9'/%3E%3Cpath d='M7 9.6v21.4' stroke-width='1.5'/%3E%3Cpath d='M4.6 13h4.8' stroke-width='1.3'/%3E%3Cpath d='M2 17h10' stroke-width='1.5'/%3E%3Cpath d='M4.4 24.4 9.6 26.6' stroke-width='1.3'/%3E%3C/svg%3E") center top / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M7 0v6.2' stroke-width='0.9'/%3E%3Ccircle cx='7' cy='7.6' r='1.4' stroke-width='0.9'/%3E%3Cpath d='M7 9.6v21.4' stroke-width='1.5'/%3E%3Cpath d='M4.6 13h4.8' stroke-width='1.3'/%3E%3Cpath d='M2 17h10' stroke-width='1.5'/%3E%3Cpath d='M4.4 24.4 9.6 26.6' stroke-width='1.3'/%3E%3C/svg%3E") center top / contain no-repeat;
+}
+
+.ladder--horizontal .ladder__cross {
+  margin: 0;
+  transform: translate(-100%, -50%) rotate(90deg) translate(0, -50%);
+}
+
+.ladder--vertical {
+  --ladder-height: clamp(340px, 100svh - 302px - max(16px, env(safe-area-inset-top, 0px)), 740px);
+  margin-bottom: 46px;
+}
+
+.ladder--vertical .ladder__interval {
+  transform: translate(10px, 50%);
+}
+
+.ladder--horizontal .ladder__interval {
+  top: calc(50% + 8px);
+}
+
+/* The cross is metal, not wool: it keeps its own colour in the dark theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ladder__cross {
+    filter: none;
+  }
+}
+
+:root[data-theme="dark"] .ladder__cross {
+  filter: none;
+}
+
+.ladder__cross,
+.ladder--horizontal .ladder__cross {
+  width: 17px;
+  height: 39px;
+  margin-left: -8.5px;
+}
+
+.ladder--horizontal .ladder__cross {
+  margin: 0;
+}
+
+.ladder--vertical {
+  margin-bottom: 52px;
+}
