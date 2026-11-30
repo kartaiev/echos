@@ -161,8 +161,6 @@ a {
   }
 }
 
-
-
 .practice__body h2 {
   margin: 24px 0 0;
   font-size: 1.1rem;
@@ -703,7 +701,6 @@ a {
   margin: 0;
 }
 
-
 .mode-card__intonation {
   font-weight: 600;
   transition: color 0.2s;
@@ -770,7 +767,6 @@ a {
 .settings {
   padding-bottom: 32px;
 }
-
 
 /* What is being practised, in one tappable line; the choices fold out under it. */
 .setup {
@@ -2581,49 +2577,10 @@ a {
   margin: -11px 0 0;
 }
 
-/* The cross the cord ends in, hanging a short length below the lowest knot. */
-.ladder__cross {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 20px;
-  height: 38px;
-  margin-left: -10px;
-  background: var(--cinnabar);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 30'%3E%3Cpath d='M8 0v8' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='9.6' r='1.6'/%3E%3Cpath d='M8 12v16M2.5 17.5h11' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='12.2' r='1.3'/%3E%3Ccircle cx='8' cy='28.2' r='1.3'/%3E%3Ccircle cx='2.2' cy='17.5' r='1.3'/%3E%3Ccircle cx='13.8' cy='17.5' r='1.3'/%3E%3C/svg%3E")
-    center top / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 30'%3E%3Cpath d='M8 0v8' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='9.6' r='1.6'/%3E%3Cpath d='M8 12v16M2.5 17.5h11' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='12.2' r='1.3'/%3E%3Ccircle cx='8' cy='28.2' r='1.3'/%3E%3Ccircle cx='2.2' cy='17.5' r='1.3'/%3E%3Ccircle cx='13.8' cy='17.5' r='1.3'/%3E%3C/svg%3E")
-    center top / contain no-repeat;
-  pointer-events: none;
-}
-
-.ladder--vertical.ladder--one-side .ladder__cross {
-  left: var(--rail-x);
-}
-
-/* On the horizontal keyboard the cord runs low to high from the left: the cross lies before its first knot. */
-.ladder--horizontal .ladder__cross {
-  left: 40px;
-  top: 50%;
-  margin: 0;
-  transform: translate(-100%, -50%) rotate(90deg) translate(0, -50%);
-  transform-origin: center;
-}
-
-.ladder--horizontal.ladder--one-side .ladder__cross {
-  top: calc(100% - var(--rail-y));
-}
-
-/* Room under the upright ladder for the cord's cross, taken from the ladder's own height. */
-.ladder--vertical {
-  --ladder-height: clamp(340px, 100svh - 300px - max(16px, env(safe-area-inset-top, 0px)), 740px);
-  margin-bottom: 48px;
-}
-
 /*
  * The rope itself, from a rendered prayer rope cut into its parts (src/assets/rope): a two-ply wool cord drawn as
- * one repeating twist, the woven knot, and the woven cross. Black wool for the Degrees, red wool for the Base and
- * the Ison, as the marker knots of a real rope.
+ * one repeating twist, and the woven knot. Black wool for the Degrees, red wool for the Base and the Ison, as the
+ * marker knots of a real rope.
  */
 .ladder__rail,
 .ladder--horizontal .ladder__rail {
@@ -2677,28 +2634,6 @@ a {
   background-image: url("../assets/rope/knot-red-h.png");
 }
 
-.ladder__cross {
-  width: 36px;
-  height: 57px;
-  margin: -4px 0 0 -18px;
-  -webkit-mask: none;
-  mask: none;
-  background: url("../assets/rope/cross-wool.png") center top / contain no-repeat;
-}
-
-.ladder--horizontal .ladder__cross {
-  width: 57px;
-  height: 36px;
-  margin: 0;
-  transform: translate(calc(-100% + 4px), -50%);
-  background: url("../assets/rope/cross-wool-h.png") right center / contain no-repeat;
-}
-
-.ladder--vertical {
-  --ladder-height: clamp(330px, 100svh - 314px - max(16px, env(safe-area-inset-top, 0px)), 730px);
-  margin-bottom: 62px;
-}
-
 .ladder--vertical .ladder__interval {
   transform: translate(12px, 50%);
 }
@@ -2743,41 +2678,11 @@ a {
   margin: -13px 0 0;
 }
 
-.ladder__cross {
-  width: 30px;
-  height: 47px;
-  margin: -2px 0 0 -15px;
-}
-
-.ladder--horizontal .ladder__cross {
-  width: 47px;
-  height: 30px;
-  margin: 0;
-}
-
 .ladder--vertical .ladder__interval {
   transform: translate(15px, 50%);
 }
 
-/* Black wool on a black ground: in the dark theme the wool catches a little more light. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ladder__rail,
-  :root:not([data-theme="light"]) .ladder__bead:not(.is-base, .is-ison),
-  :root:not([data-theme="light"]) .ladder__cross {
-    filter: brightness(1.45);
-  }
-}
-
-:root[data-theme="dark"] .ladder__rail,
-:root[data-theme="dark"] .ladder__bead:not(.is-base, .is-ison),
-:root[data-theme="dark"] .ladder__cross {
-  filter: brightness(1.45);
-}
-
-/*
- * A finer rope: a slender cord and small knots, and at its end a small cross of fine metal rather than wool, three-barred
- * with the slanted foot, hung from a ring on a thread.
- */
+/* A finer rope: a slender cord and small knots. */
 .ladder__rail {
   width: 8px;
   margin-left: -4px;
@@ -2807,41 +2712,6 @@ a {
   margin: -9.5px 0 0;
 }
 
-:root {
-  --metal: #3b342d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --metal: #bdb3a6;
-  }
-}
-
-:root[data-theme="dark"] {
-  --metal: #bdb3a6;
-}
-
-.ladder__cross,
-.ladder--horizontal .ladder__cross {
-  width: 14px;
-  height: 32px;
-  margin: 0 0 0 -7px;
-  background: var(--metal);
-  filter: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M7 0v6.2' stroke-width='0.9'/%3E%3Ccircle cx='7' cy='7.6' r='1.4' stroke-width='0.9'/%3E%3Cpath d='M7 9.6v21.4' stroke-width='1.5'/%3E%3Cpath d='M4.6 13h4.8' stroke-width='1.3'/%3E%3Cpath d='M2 17h10' stroke-width='1.5'/%3E%3Cpath d='M4.4 24.4 9.6 26.6' stroke-width='1.3'/%3E%3C/svg%3E") center top / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M7 0v6.2' stroke-width='0.9'/%3E%3Ccircle cx='7' cy='7.6' r='1.4' stroke-width='0.9'/%3E%3Cpath d='M7 9.6v21.4' stroke-width='1.5'/%3E%3Cpath d='M4.6 13h4.8' stroke-width='1.3'/%3E%3Cpath d='M2 17h10' stroke-width='1.5'/%3E%3Cpath d='M4.4 24.4 9.6 26.6' stroke-width='1.3'/%3E%3C/svg%3E") center top / contain no-repeat;
-}
-
-.ladder--horizontal .ladder__cross {
-  margin: 0;
-  transform: translate(-100%, -50%) rotate(90deg) translate(0, -50%);
-}
-
-.ladder--vertical {
-  --ladder-height: clamp(340px, 100svh - 302px - max(16px, env(safe-area-inset-top, 0px)), 740px);
-  margin-bottom: 46px;
-}
-
 .ladder--vertical .ladder__interval {
   transform: translate(10px, 50%);
 }
@@ -2850,33 +2720,7 @@ a {
   top: calc(50% + 8px);
 }
 
-/* The cross is metal, not wool: it keeps its own colour in the dark theme. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ladder__cross {
-    filter: none;
-  }
-}
-
-:root[data-theme="dark"] .ladder__cross {
-  filter: none;
-}
-
-.ladder__cross,
-.ladder--horizontal .ladder__cross {
-  width: 17px;
-  height: 39px;
-  margin-left: -8.5px;
-}
-
-.ladder--horizontal .ladder__cross {
-  margin: 0;
-}
-
-.ladder--vertical {
-  margin-bottom: 52px;
-}
-
-/* Finer still, so the cord and the knots weigh as little as the metal cross they end in. */
+/* Finer still: the rope is a fine thread beside the keys, not a bar. */
 .ladder__rail {
   width: 6px;
   margin-left: -3px;
@@ -2914,10 +2758,7 @@ a {
   top: calc(50% + 6px);
 }
 
-/*
- * Balance: grey wool on the light ground, deeper wool on the dark one, a still finer cord, and a slightly larger
- * cross of old gold, so the rope and its cross read as one object.
- */
+/* Balance: grey wool on the light ground, deeper wool on the dark one, and a still finer cord. */
 .ladder__rail,
 .ladder__bead:not(.is-base, .is-ison) {
   filter: brightness(1.85) contrast(0.85);
@@ -2962,33 +2803,4 @@ a {
   width: 9px;
   height: 12px;
   margin: -6px 0 0;
-}
-
-:root {
-  --metal: #9a7838;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --metal: #b08f52;
-  }
-}
-
-:root[data-theme="dark"] {
-  --metal: #b08f52;
-}
-
-.ladder__cross,
-.ladder--horizontal .ladder__cross {
-  width: 20px;
-  height: 46px;
-  margin-left: -10px;
-}
-
-.ladder--horizontal .ladder__cross {
-  margin: 0;
-}
-
-.ladder--vertical {
-  margin-bottom: 58px;
 }
