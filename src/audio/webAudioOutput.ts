@@ -46,6 +46,33 @@ function outputOf(ctx: BaseAudioContext): AudioNode {
 }
 
 /**
+ * The metronome has a bus of its own beside the main one. Through the shared limiter every strike pressed the whole
+ * mix down for the limiter's release, so the Ison swelled and sank with the beat. Here the strikes are limited on
+ * their own, below the main limit's headroom, so the Ison stays level and the two together still stay under full
+ * scale (about -9 dB for the main bus plus -8 dB for the strikes).
+ */
+const CLICK_LIMIT_DB = -8;
+const clickBuses = new WeakMap<BaseAudioContext, AudioNode>();
+
+function clickOutputOf(ctx: BaseAudioContext): AudioNode {
+  let bus = clickBuses.get(ctx);
+  if (!bus) {
+    const gain = ctx.createGain();
+    gain.gain.value = MASTER_GAIN;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = CLICK_LIMIT_DB;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.05;
+    gain.connect(limiter).connect(ctx.destination);
+    bus = gain;
+    clickBuses.set(ctx, bus);
+  }
+  return bus;
+}
+
+/**
  * The metronome strikes a semantron, the wooden board struck to call to prayer: a mallet's short knock (filtered
  * noise) and the board's few uneven resonances (sines whose ratios are not harmonic, as a plank's are), each dying
  * away fast. The first chronos of a group is struck lower, harder and a little longer.
@@ -553,7 +580,7 @@ function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): Playing
     ctx = next;
     first = ctx.currentTime + FIRST_CLICK_DELAY_S;
     output = ctx.createGain();
-    output.connect(outputOf(ctx));
+    output.connect(clickOutputOf(ctx));
     index = 0;
     schedule();
     timer = window.setInterval(schedule, SCHEDULER_INTERVAL_MS);
