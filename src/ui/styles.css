@@ -2797,9 +2797,9 @@ a {
 }
 
 /*
- * The upright ladder starts lower: its top key stands half above the ladder, so a 24px margin left it touching the
- * setup line once the hint above had gone. The bottom keys can scroll up from under the transport bar.
+ * The upright ladder has room at both ends: its top and bottom keys stand half outside it, so a 24px margin left the
+ * top key touching the setup line and the lowest key under the transport bar even when scrolled to the end.
  */
 .ladder--vertical {
-  margin-top: 48px;
+  margin-block: 48px;
 }
