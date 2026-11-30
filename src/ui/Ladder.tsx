@@ -7,6 +7,8 @@ import { fthoraGlyph, martyriaGlyphs } from "./martyriaGlyphs";
 
 /** How long a Degree must be held to count as a long press instead of a tap; the hold ring in styles.css matches it. */
 const LONG_PRESS_MS = 500;
+/** How long after a long press ends its late click is still known as its own and ignored. */
+const LATE_CLICK_MS = 1000;
 /** A finger that slides further than this is not holding the Degree. */
 const MOVE_TOLERANCE_PX = 10;
 /**
@@ -104,7 +106,7 @@ export function Ladder(props: LadderProps) {
   const hintId = useId();
   // One Degree is in the Tab order; the arrow keys move between them.
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const press = useRef<{ timer: number; x: number; y: number; longPressed: boolean } | null>(null);
+  const press = useRef<{ degreeId: string; timer: number; x: number; y: number; longPressed: boolean } | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const pulse = useRef<HTMLDivElement>(null);
@@ -217,6 +219,7 @@ export function Ladder(props: LadderProps) {
   function startPress(degreeId: string, x: number, y: number) {
     cancelPress();
     const current = {
+      degreeId,
       x,
       y,
       longPressed: false,
@@ -236,10 +239,20 @@ export function Ladder(props: LadderProps) {
     setHoldingId(null);
   }
 
-  /** The click that ends a long press arrives right after this; forget the press once it has been handled. */
+  /**
+   * The click that ends a press arrives after this; forget the press once it has been handled. An iPhone can send the
+   * click that ends a long press well after the finger lifts, so a long press is remembered for a while longer:
+   * forgotten at once, its late click played the Degree over the Ison that had just been set or moved.
+   */
   function endPress() {
     cancelPress();
-    window.setTimeout(() => (press.current = null), 0);
+    const ended = press.current;
+    window.setTimeout(
+      () => {
+        if (press.current === ended) press.current = null;
+      },
+      ended?.longPressed ? LATE_CLICK_MS : 0,
+    );
   }
 
   function movePress(x: number, y: number) {
@@ -278,7 +291,7 @@ export function Ladder(props: LadderProps) {
 
   function click(degreeId: string, key: HTMLElement) {
     // The click that ends a long press must not also play the Degree.
-    if (press.current?.longPressed) {
+    if (press.current?.longPressed && press.current.degreeId === degreeId) {
       press.current = null;
       return;
     }
