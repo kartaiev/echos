@@ -309,14 +309,17 @@ describe("Web Audio output after an app switch", () => {
     expect(output.isRunning()).toBe(true);
   });
 
-  it("sounds every click alike when there is no accent", async () => {
+  // Each strike of the semantron is three resonances of the board; the first is its fundamental.
+  const fundamentals = (oscs: FakeOscillator[]) => oscs.filter((_, i) => i % 3 === 0).map((osc) => osc.frequency.value);
+
+  it("strikes the semantron alike every chronos when there is no accent", async () => {
     const { createWebAudioOutput } = await import("./webAudioOutput");
     const output = createWebAudioOutput();
     output.playClickTrack({ intervalMs: 100, accentEvery: null });
 
-    const clicks = oscillators.map((osc) => osc.frequency.value);
-    expect(clicks.length).toBeGreaterThan(1);
-    expect(clicks.every((hz) => hz === 1320)).toBe(true);
+    const strikes = fundamentals(oscillators);
+    expect(strikes.length).toBeGreaterThan(1);
+    expect(strikes.every((hz) => hz === 640)).toBe(true);
   });
 
   it("brings the metronome back on a fresh context the same way, with no Ison sounding", async () => {
@@ -337,7 +340,8 @@ describe("Web Audio output after an app switch", () => {
     expect(contexts).toHaveLength(2);
     // The first click of the group is placed on the fresh context at once.
     expect(oscillators.length).toBeGreaterThan(clicksBefore);
-    expect(oscillators[clicksBefore]!.frequency.value).toBe(1760);
+    // The accented strike: the board's fundamental is lower.
+    expect(oscillators[clicksBefore]!.frequency.value).toBe(470);
     expect(output.isRunning()).toBe(true);
   });
 
