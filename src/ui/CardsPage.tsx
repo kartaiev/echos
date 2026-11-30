@@ -294,6 +294,12 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
                 {t("cards.standing", { due: standing.due, fresh: standing.fresh, learned: standing.learned, total: standing.total })}
               </p>
               {!ready && standing.nextDue && <p className="deck__standing">{t("cards.next", { date: dayLabel(standing.nextDue) })}</p>}
+              {/* The Deck as a rope of knots, one a Card; the learned ones are lit. */}
+              <span
+                className="deck__rope"
+                style={{ ["--cards" as string]: standing.total, ["--learned" as string]: standing.learned }}
+                aria-hidden="true"
+              />
             </div>
             {ready && (
               <button
