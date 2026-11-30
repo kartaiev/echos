@@ -2418,6 +2418,11 @@ a {
   color: var(--cinnabar);
 }
 
+/* On the Ison key's red fill the Martyria turns white with the name, or it would vanish. */
+.ladder__degree.is-ison .ladder__martyria {
+  color: var(--on-accent);
+}
+
 .ladder__degree::after {
   background: var(--knot);
   opacity: 0.6;
