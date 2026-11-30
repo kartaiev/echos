@@ -38,6 +38,11 @@ function strike(key: HTMLElement) {
     ],
     { duration: STRIKE_MS, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
   );
+  // Its knot on the rope draws tight and lets go, as a knot does under the thumb.
+  key.parentElement?.querySelector(".ladder__bead")?.animate(
+    [{ scale: "1" }, { scale: "0.62", offset: 0.22 }, { scale: "1" }],
+    { duration: 460, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+  );
 }
 
 /** Vertical like a Parallage chart, or horizontal like a keyboard. */

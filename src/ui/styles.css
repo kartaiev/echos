@@ -2839,3 +2839,25 @@ a {
   font-family: "Neanes", serif;
   fill: var(--cinnabar);
 }
+
+/* The Ison's knot breathes slowly while the Ison sounds, so the rope shows what is held. */
+@keyframes knot-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: 1.3;
+  }
+}
+
+.ladder__bead.is-ison {
+  animation: knot-breathe 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder__bead.is-ison {
+    animation: none;
+  }
+}
