@@ -22,6 +22,8 @@ import isonChoirUrl from "../assets/ison/ison-choir.m4a?url";
  *   after them; voices a few cents apart beat against each other and the sweeping delay combed the sound, so the
  *   Ison swelled and sank by 12 to 15 dB every few seconds. In unison, without the chorus, they move by under 1 dB;
  *   the recording's slow swells were evened out before it was looped.
+ * - It is evened out by a limiter of its own at the end of its voice, and its volume comes after that, so the volume
+ *   is heard in full and nothing else that sounds can press it down (see `webAudioOutput.ts`).
  * - Starting from silence swells in gently over 1.5 s; switching directly from one Degree to another while the
  *   Ison is already sounding crossfades in 80 ms so the pitch changes cleanly right on the beat even at quick tempi.
  */
@@ -104,6 +106,8 @@ const ROOM_SECONDS = 3.3;
 const ROOM_DARK_HZ = 1750;
 /** Overall level, calibrated so the Ison blends warmly under the Degrees and metronome clicks. */
 const OUTPUT_GAIN = 0.36;
+/** Where the Ison's own leveler starts evening it out. */
+const LEVEL_DB = -18;
 
 // Tuned by ear (vowel=48, brightness=75, breath=0, width=99, reverb=22, warmth=0).
 const VOWEL = 0.48;
@@ -402,8 +406,7 @@ function singIson(
   velvetLP.Q.value = 0.55;
   sway(ctx, velvetLP.frequency, 0.14, 30, start, sources);
 
-  const loudness = ctx.createGain();
-  loudness.gain.value = volume;
+  const choirs = ctx.createGain();
 
   const voicing = bassVoicing(frequency);
   const bassShare = recorded ? voicing.share : 0;
@@ -434,7 +437,7 @@ function singIson(
       }
       tap.connect(bassGain);
     }
-    bassGain.connect(loudness);
+    bassGain.connect(choirs);
     bass.start(start, CHOIR_LOOP_START_S);
     sources.push(bass);
   }
@@ -447,8 +450,8 @@ function singIson(
   const envelope = ctx.createGain();
   envelope.gain.value = 1;
 
-  tractOut.connect(warmthShelf).connect(velvetLP).connect(built).connect(loudness);
-  loudness.connect(swell).connect(envelope);
+  tractOut.connect(warmthShelf).connect(velvetLP).connect(built).connect(choirs);
+  choirs.connect(swell).connect(envelope);
 
   // Light stone room behind the choir.
   const preDelay = ctx.createDelay(0.1);
@@ -463,7 +466,18 @@ function singIson(
   const output = ctx.createGain();
   envelope.connect(dryBus).connect(output);
   envelope.connect(preDelay).connect(reverb).connect(wetGain).connect(output);
-  output.connect(destination);
+
+  // The Ison is evened out on its own, then given its volume: it no longer shares a limiter with the Degrees, which
+  // pressed it down whenever one sounded, and the volume, set after the limiting, is heard in full.
+  const leveler = ctx.createDynamicsCompressor();
+  leveler.threshold.value = LEVEL_DB;
+  leveler.knee.value = 0;
+  leveler.ratio.value = 20;
+  leveler.attack.value = 0.001;
+  leveler.release.value = 0.2;
+  const loudness = ctx.createGain();
+  loudness.gain.value = volume;
+  output.connect(leveler).connect(loudness).connect(destination);
 
   let stopped = false;
   let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -476,7 +490,7 @@ function singIson(
       envelope.gain.cancelScheduledValues(now);
       envelope.gain.setValueCurveAtTime(sCurve(1, 0), now, RELEASE_S);
       for (const source of sources) source.stop(now + RELEASE_S);
-      disconnectTimer = setTimeout(() => output.disconnect(), (RELEASE_S + ROOM_SECONDS + 0.2) * 1000);
+      disconnectTimer = setTimeout(() => loudness.disconnect(), (RELEASE_S + ROOM_SECONDS + 0.2) * 1000);
 
       lastStopped = {
         ctx,
@@ -486,7 +500,7 @@ function singIson(
           envelope.gain.cancelScheduledValues(t);
           envelope.gain.setValueCurveAtTime(sCurve(1, 0), t, LEGATO_CROSSFADE_S);
           if (disconnectTimer !== undefined) clearTimeout(disconnectTimer);
-          disconnectTimer = setTimeout(() => output.disconnect(), (LEGATO_CROSSFADE_S + ROOM_SECONDS + 0.2) * 1000);
+          disconnectTimer = setTimeout(() => loudness.disconnect(), (LEGATO_CROSSFADE_S + ROOM_SECONDS + 0.2) * 1000);
         },
       };
     },
