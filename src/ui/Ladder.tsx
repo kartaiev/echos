@@ -112,6 +112,11 @@ export function Ladder(props: LadderProps) {
     sides,
   );
   const steps = Math.max(1, ladder.degrees.length - 1);
+  // How far inside the ladder its top and bottom keys stand, as shares of its height.
+  const topRoom = 1 - Math.max(...places.map((p) => p.key));
+  const bottomRoom = Math.min(...places.map((p) => p.key));
+  const span = highestMoria - lowestMoria;
+  const box = useRef<HTMLDivElement>(null);
   const at = (share: number): CSSProperties =>
     horizontal
       ? { left: `calc(${KEYBOARD_PAD_PX}px + (100% - ${2 * KEYBOARD_PAD_PX}px) * ${share})` }
@@ -280,9 +285,46 @@ export function Ladder(props: LadderProps) {
     else onPlayDegree(degreeId);
   }
 
+  /*
+   * The upright ladder fits the screen when it can: from 16px under the setup line (or the hint) to 24px above the
+   * transport bar, whatever the Mode's range and the phone's safe areas. The height is solved for the keys' own size
+   * (it follows the height) and where the end keys stand. Where that would make the keys too small to tap, the ladder
+   * keeps a usable height and the page scrolls. Run after every render, so a hint that comes or goes is followed; it
+   * sets a style, not state, so it cannot loop. Open panels and sheets are left out, so opening one does not resize it.
+   */
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (horizontal || !el) return;
+    const fit = () => {
+      const top = document.querySelector(".setup__top");
+      const hint = document.querySelector<HTMLElement>(".ladder-hint");
+      const transport = document.querySelector<HTMLElement>(".transport");
+      if (!top || !transport) return;
+      // The setup line and the hint's own height: an open setup panel between them is left out too.
+      const hintHeight = hint ? hint.offsetHeight + parseFloat(getComputedStyle(hint).marginTop) : 0;
+      const above = top.getBoundingClientRect().bottom + window.scrollY + hintHeight;
+      const sheets = [...transport.querySelectorAll<HTMLElement>(".transport__sheet:not([hidden])")];
+      const bar = transport.getBoundingClientRect().height - sheets.reduce((sum, sheet) => sum + sheet.offsetHeight + 10, 0);
+      const room = window.innerHeight - bar - above - 16 - 24;
+      const keyHeight = (height: number) =>
+        oneSide ? Math.min(48, Math.max(height, steps * 40) / steps - 6) : Math.min(48, (height * 16) / span - 4);
+      const boxHeight = (height: number) => (oneSide ? Math.max(height, steps * 40) : height);
+      const inner = 1 - topRoom - bottomRoom;
+      let height = room;
+      for (let i = 0; i < 6; i++) height = (room - keyHeight(height)) / inner / (boxHeight(height) / height);
+      // Keys under about 34px are hard to tap: below that the ladder stops shrinking and the page scrolls.
+      const smallest = oneSide ? 0 : ((34 + 4) * span) / 16;
+      el.style.setProperty("--ladder-height", `${Math.round(Math.min(900, Math.max(smallest, 300, height)))}px`);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  });
+
   return (
     <div ref={strip} className={`ladder-strip ladder-strip--${layout}`}>
       <div
+        ref={box}
         className={`ladder ladder--${layout}${oneSide ? " ladder--one-side" : ""}`}
         role="group"
         aria-label={t("ladder.label")}
@@ -295,9 +337,9 @@ export function Ladder(props: LadderProps) {
           // The keys are sized to the closest pair on one side, which depends on how many moria the ladder spans.
           ["--moria-span" as string]: highestMoria - lowestMoria,
           ["--steps" as string]: steps,
-          // How far inside the ladder its top and bottom keys stand, so the page can keep the same gap to them in every Mode.
-          ["--top-room" as string]: 1 - Math.max(...places.map((p) => p.key)),
-          ["--bottom-room" as string]: Math.min(...places.map((p) => p.key)),
+          // So the page can keep the same gap to the end keys in every Mode.
+          ["--top-room" as string]: topRoom,
+          ["--bottom-room" as string]: bottomRoom,
         }}
       >
         {/* How to play it, for those who cannot see the rings: a tap plays, a hold sets the Ison. */}
