@@ -61,32 +61,6 @@
   font-display: block;
 }
 
-/*
- * GFS Didot, the Greek Font Society's revival of the Didot Greek the New Method chant books were printed in; SIL
- * Open Font License 1.1 (src/assets/fonts/GFSDidot-OFL.txt). The book's voice: titles and the names of Degrees.
- */
-@font-face {
-  font-family: "GFS Didot";
-  src: url("../assets/fonts/GFSDidot-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "GFS Didot";
-  src: url("../assets/fonts/GFSDidot-greek.woff2") format("woff2");
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "GFS Didot";
-  src: url("../assets/fonts/GFSDidot-greek-ext.woff2") format("woff2");
-  unicode-range: U+1F00-1FFF;
-  font-display: swap;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -2268,32 +2242,74 @@ a {
 }
 
 /*
- * The printed chant book. Echos dresses as the page a student already knows: the New Method books and the lesson
- * books after them, warm paper, black ink and cinnabar rubrics, titles and Degree names in Didot Greek, one
- * headpiece band where a lesson begins, and entries divided by rules rather than boxed. No gold, no icons, no
- * parchment texture: the book, not the church around it.
+ * The prayer rope (komboskini). The Ladder's rail is a knotted cord, one knot a moria, so a step is counted in
+ * knots as it is in moria; each Degree is a bead on the cord, the Base a red one. The metronome counts its group
+ * in knots with a bead for the first, the voice lights the knots between it and its Degree, and a Deck is a rope
+ * of its Cards. Black wool and one red bead in the dark; undyed wool in the light. Commissioner, by the Greek
+ * type designer Kostas Bartsokas, carries both scripts; SIL Open Font License 1.1 (src/assets/fonts/Commissioner-OFL.txt).
  */
+@font-face {
+  font-family: "Commissioner";
+  src: url("../assets/fonts/Commissioner-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Commissioner";
+  src: url("../assets/fonts/Commissioner-greek.woff2") format("woff2");
+  font-weight: 400 600;
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+  font-display: swap;
+}
+
 :root {
-  --serif: "GFS Didot", "Didot", "Bodoni 72", Georgia, serif;
-  --bg: #f4eee2;
-  --surface: #fbf8f1;
-  --text: #1c1712;
-  --muted: #6a5e4f;
-  --line: #d8cbb5;
+  font-family: "Commissioner", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Undyed wool: a cream ground, charcoal knots, a madder-red bead. */
+  --bg: #eee8dd;
+  --surface: #f8f4ec;
+  --text: #1d1916;
+  --muted: #675d53;
+  --line: #d5cab9;
+  --cinnabar: #9c2c22;
+  --cinnabar-soft: #f1dcd5;
+  --accent-fill: #9c2c22;
+  --knot: #8b7f71;
+  --cord: #c7bba9;
+  --voice: #2f7d4a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14110d;
-    --surface: #1f1a15;
-    --line: #4f453a;
+    /* Black wool, a red bead. */
+    --bg: #12110f;
+    --surface: #1c1a17;
+    --text: #ece5d9;
+    --muted: #958b7f;
+    --line: #322c26;
+    --cinnabar: #df5d50;
+    --cinnabar-soft: #3a1814;
+    --accent-fill: #a3322a;
+    --knot: #7d7062;
+    --cord: #2b2621;
+    --voice: #9fd3a7;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #14110d;
-  --surface: #1f1a15;
-  --line: #4f453a;
+  --bg: #12110f;
+  --surface: #1c1a17;
+  --text: #ece5d9;
+  --muted: #958b7f;
+  --line: #322c26;
+  --cinnabar: #df5d50;
+  --cinnabar-soft: #3a1814;
+  --accent-fill: #a3322a;
+  --knot: #7d7062;
+  --cord: #2b2621;
+  --voice: #9fd3a7;
 }
 
 ::selection {
@@ -2301,114 +2317,197 @@ a {
   color: var(--text);
 }
 
-/* The book's voice: one regular weight, never a synthetic bold. */
-.practice__header h1,
-.settings h2,
-.modes h2,
-.cards h2,
-.mode-card h3,
-.deck h3,
-.mode-name__greek,
-.mode-jump button,
-.setup__title,
-.ladder__name,
-.flashcard__word {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-synthesis: none;
-}
-
 .practice__header h1 {
-  font-size: 1.8rem;
-  line-height: 1;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-@media (max-width: 360px) {
-  .practice__header h1 {
-    font-size: 1.5rem;
-  }
+/* The cord: one knot a moria along a thread, counted from the lowest Degree up. */
+.ladder__rail {
+  width: 8px;
+  margin-left: -4px;
+  background:
+    radial-gradient(circle, var(--knot) 1.6px, transparent 2.1px) center bottom / 8px calc(100% / var(--moria-span, 130))
+      repeat-y,
+    linear-gradient(var(--cord), var(--cord)) center / 2px 100% no-repeat;
 }
 
-/*
- * The headpiece: a band of lozenges between two hairlines, as over the opening of a lesson, in the rubric's
- * cinnabar. It stands once, under the name and the tabs, and replaces their rule.
- */
-.practice__header {
-  position: relative;
-  margin-bottom: 10px;
-  border-bottom: 0;
+.ladder--horizontal .ladder__rail {
+  left: 40px;
+  right: 40px;
+  height: 8px;
+  margin: -4px 0 0;
+  background:
+    radial-gradient(circle, var(--knot) 1.6px, transparent 2.1px) left center / calc(100% / var(--moria-span, 130)) 8px
+      repeat-x,
+    linear-gradient(var(--cord), var(--cord)) center / 100% 2px no-repeat;
 }
 
-.practice__header::after {
-  content: "";
+/* A Degree's bead on the cord. */
+.ladder__bead {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 9px;
-  background: var(--cinnabar);
-  opacity: 0.7;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Crect width='14' height='1'/%3E%3Crect y='8' width='14' height='1'/%3E%3Cpath d='M7 2.2 9.3 4.5 7 6.8 4.7 4.5Z'/%3E%3Ccircle cy='4.5' r='0.9'/%3E%3Ccircle cx='14' cy='4.5' r='0.9'/%3E%3C/svg%3E")
-    repeat-x left center / 14px 9px;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Crect width='14' height='1'/%3E%3Crect y='8' width='14' height='1'/%3E%3Cpath d='M7 2.2 9.3 4.5 7 6.8 4.7 4.5Z'/%3E%3Ccircle cy='4.5' r='0.9'/%3E%3Ccircle cx='14' cy='4.5' r='0.9'/%3E%3C/svg%3E")
-    repeat-x left center / 14px 9px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  transform: translateY(50%);
+  border: 1px solid var(--knot);
+  border-radius: 50%;
+  background: var(--surface);
   pointer-events: none;
 }
 
-/* The tab underline meets the band's upper hairline. */
-.header-link {
-  margin-bottom: 0;
+.ladder__bead.is-dominant {
+  border: 2px solid var(--cinnabar);
 }
 
-.settings h2,
-.modes h2,
-.cards h2 {
-  font-size: 2rem;
-  line-height: 1.1;
-  letter-spacing: 0;
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-color: var(--cinnabar);
+  background: var(--accent-fill);
 }
 
-.setup__title {
-  font-size: 1.15rem;
-  line-height: 1.15;
+.ladder--horizontal .ladder__bead {
+  top: 50%;
+  margin: -6px 0 0;
+  transform: translateX(-50%);
 }
 
-.ladder__name {
-  font-size: 1.2rem;
-  line-height: 1;
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  margin: -8px 0 0;
 }
 
-.mode-name__greek {
-  font-size: 1.1em;
+.ladder--vertical.ladder--one-side .ladder__bead,
+.ladder--vertical.ladder--one-side .ladder__voice-knots {
+  left: var(--rail-x);
 }
 
-.mode-jump button {
-  font-size: 1.05rem;
+.ladder--horizontal.ladder--one-side .ladder__bead,
+.ladder--horizontal.ladder--one-side .ladder__voice-knots {
+  top: calc(100% - var(--rail-y));
 }
 
-/* Entries of the book, not cards: a title in cinnabar Didot, a rule between one entry and the next. */
-.mode-card,
-.deck {
-  margin: 0;
-  padding: 18px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
+/* Voice Check: the knots between the voice and its Degree, lit as the singer moves off it. */
+.ladder__voice-knots {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  background: radial-gradient(circle, var(--voice) 1.9px, transparent 2.5px) center bottom / 8px
+    calc(var(--ladder-height) / var(--moria-span, 130)) repeat-y;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Across the horizontal keyboard the knots' spacing is not known to CSS: the stretch is a lit thread instead. */
+.ladder--horizontal .ladder__voice-knots {
+  top: 50%;
+  height: 3px;
+  margin: -1.5px 0 0;
+  border-radius: 2px;
+  background: var(--voice);
+}
+
+.ladder__voice {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border: 2px solid var(--bg);
+  background: var(--voice);
+}
+
+/* Keys hang off the cord as rounded tags: the Martyria in red, the name in the wool's white. */
+.ladder__degree {
+  border-radius: 999px;
+  border-color: var(--line);
+  font-weight: 500;
+}
+
+.ladder__martyria {
+  color: var(--cinnabar);
+}
+
+.ladder__degree::after {
+  background: var(--knot);
+  opacity: 0.6;
+}
+
+.ladder--horizontal .ladder__degree {
+  border-radius: 18px;
+}
+
+/* The metronome's group as knots, a bead for the first, the chronos sounding lit. */
+.transport__knots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 14px;
+}
+
+.transport__knots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--knot);
+}
+
+.transport__knots i.is-bead {
+  width: 11px;
+  height: 11px;
+}
+
+.transport__knots i.is-lit {
+  background: var(--cinnabar);
+}
+
+.transport__knots + .transport__beat-stop {
+  margin-top: 6px;
+}
+
+/* A Deck as a rope of its Cards, one knot each, the learned ones red. */
+.deck__rope {
+  position: relative;
+  display: block;
+  width: min(100%, calc(var(--cards) * 6px));
+  height: 8px;
+  margin-top: 8px;
+  background: radial-gradient(circle, var(--knot) 1.9px, transparent 2.4px) left center / 6px 8px repeat-x;
+}
+
+.deck__rope::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(100%, calc(var(--learned) * 6px));
+  background: radial-gradient(circle, var(--cinnabar) 2.1px, transparent 2.6px) left center / 6px 8px repeat-x;
+}
+
+/* The moria number sits beside the cord, not on it, so its knots stay countable. */
+.ladder__interval {
+  min-width: 0;
+  padding: 0;
   background: none;
+  font-size: 0.72rem;
 }
 
-.mode-card h3,
-.deck h3 {
-  font-size: 1.35rem;
-  line-height: 1.15;
+.ladder--vertical .ladder__interval {
+  transform: translate(7px, 50%);
+  text-align: left;
 }
 
-.deck:last-of-type {
-  border-bottom: 1px solid var(--line);
+.ladder--vertical.ladder--one-side .ladder__interval {
+  left: var(--rail-x);
 }
 
-/* Under the sticky jump block, whose own rule already opens the list. */
-.mode-card:first-of-type {
-  border-top: 0;
+.ladder--horizontal .ladder__interval {
+  top: calc(50% + 7px);
+  transform: translate(-50%, 0);
+}
+
+.ladder--horizontal.ladder--one-side .ladder__interval {
+  top: calc(100% - var(--rail-y) + 7px);
 }

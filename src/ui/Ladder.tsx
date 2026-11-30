@@ -117,6 +117,14 @@ export function Ladder(props: LadderProps) {
       ? { left: `calc(${KEYBOARD_PAD_PX}px + (100% - ${2 * KEYBOARD_PAD_PX}px) * ${share})` }
       : { bottom: `${share * 100}%` };
   const position = (moria: number) => at((moria - lowestMoria) / (highestMoria - lowestMoria));
+  /** A stretch of the rail from one moria to another, as long as the moria between them. */
+  const stretch = (from: number, to: number): CSSProperties => {
+    const share = Math.abs(to - from) / (highestMoria - lowestMoria);
+    return {
+      ...position(Math.min(from, to)),
+      ...(horizontal ? { width: `calc((100% - ${2 * KEYBOARD_PAD_PX}px) * ${share})` } : { height: `${share * 100}%` }),
+    };
+  };
   const keyboardWidth = oneSide
     ? steps * MIN_PX_PER_STEP + 2 * KEYBOARD_PAD_PX
     : (highestMoria - lowestMoria) * MIN_PX_PER_MORIA + 2 * KEYBOARD_PAD_PX;
@@ -317,7 +325,10 @@ export function Ladder(props: LadderProps) {
             })}
           </svg>
         )}
-        {/* The voice on the rail, moving as the student sings. */}
+        {/* The voice on the rail, moving as the student sings; the knots between it and its Degree light up. */}
+        {voice && (
+          <span className="ladder__voice-knots" style={stretch(voice.moria - voice.offMoria, voice.moria)} aria-hidden="true" />
+        )}
         {voice && <span className="ladder__voice" style={position(voice.moria)} aria-hidden="true" />}
         {ladder.degrees.map((degree, index) => {
           // Spoken with a word for the octave: screen readers say "͵" and "′" unpredictably.
@@ -402,6 +413,14 @@ export function Ladder(props: LadderProps) {
                   ))}
                 </span>
               </button>
+              {/* The Degree's bead on the cord, at its true moria. */}
+              <span
+                className={["ladder__bead", degree.isBase && "is-base", isIson && "is-ison", degree.isDominant && "is-dominant"]
+                  .filter(Boolean)
+                  .join(" ")}
+                style={position(degree.moria)}
+                aria-hidden="true"
+              />
               {/* Where the Degree was before the Fthora: a dashed stub on its side of the rail. */}
               {degree.before !== null && (
                 <span className={`ladder__ghost ${side}`} style={position(degree.before)} aria-hidden="true" />

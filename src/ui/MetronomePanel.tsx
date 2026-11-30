@@ -66,9 +66,12 @@ export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onSta
         {running ? (
           <>
             {/* Read aloud every chronos would drown the singer; the label says what the button does. */}
+            {/* The group counted as on a prayer rope: one knot a chronos, a bead for the first. */}
             {grouped && (
-              <span className="transport__beat-count" aria-hidden="true">
-                {count ?? ""}
+              <span className="transport__knots" aria-hidden="true">
+                {Array.from({ length: grouping }, (_, i) => (
+                  <i key={i} className={(i === 0 ? "is-bead" : "") + (count === i + 1 ? " is-lit" : "")} />
+                ))}
               </span>
             )}
             {/* A drawn square, not the word: "Stop" is the Ison's button right above, and the two must not be confused. */}
