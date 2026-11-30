@@ -2913,3 +2913,82 @@ a {
 .ladder--horizontal .ladder__interval {
   top: calc(50% + 6px);
 }
+
+/*
+ * Balance: grey wool on the light ground, deeper wool on the dark one, a still finer cord, and a slightly larger
+ * cross of old gold, so the rope and its cross read as one object.
+ */
+.ladder__rail,
+.ladder__bead:not(.is-base, .is-ison) {
+  filter: brightness(1.85) contrast(0.85);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ladder__rail,
+  :root:not([data-theme="light"]) .ladder__bead:not(.is-base, .is-ison) {
+    filter: brightness(1.05);
+  }
+}
+
+:root[data-theme="dark"] .ladder__rail,
+:root[data-theme="dark"] .ladder__bead:not(.is-base, .is-ison) {
+  filter: brightness(1.05);
+}
+
+.ladder__rail {
+  width: 5px;
+  margin-left: -2.5px;
+  background-size: 3.6px auto;
+}
+
+.ladder--horizontal .ladder__rail {
+  height: 5px;
+  margin: -2.5px 0 0;
+  background-size: auto 3.6px;
+}
+
+.ladder__bead,
+.ladder__bead.is-dominant,
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 12px;
+  height: 9px;
+  margin-left: -6px;
+}
+
+.ladder--horizontal .ladder__bead,
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  width: 9px;
+  height: 12px;
+  margin: -6px 0 0;
+}
+
+:root {
+  --metal: #9a7838;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --metal: #b08f52;
+  }
+}
+
+:root[data-theme="dark"] {
+  --metal: #b08f52;
+}
+
+.ladder__cross,
+.ladder--horizontal .ladder__cross {
+  width: 20px;
+  height: 46px;
+  margin-left: -10px;
+}
+
+.ladder--horizontal .ladder__cross {
+  margin: 0;
+}
+
+.ladder--vertical {
+  margin-bottom: 58px;
+}
