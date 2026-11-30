@@ -1,26 +1,31 @@
-"""Turn the recorded drone into a seamless, pitch-steady loop at D2 (73.416 Hz)."""
+"""Turn a recorded drone into a seamless, pitch-steady loop.
+
+Usage: python3 makeloop.py in.wav out.wav TARGET_HZ START_S END_S
+(the bass: 73.416 2 22; the choir: 164.814 1.5 27.5). Then: afconvert -f m4af -d aac out.wav out.m4a
+"""
 import sys, wave, numpy as np
 src, out = sys.argv[1], sys.argv[2]
+TARGET_ARG, START, END = float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
 w = wave.open(src); sr = w.getframerate(); n = w.getnframes()
 x = np.frombuffer(w.readframes(n), dtype=np.int16).reshape(-1, 2).astype(float) / 32768
 m = x.mean(1)
-TARGET = 73.416
+TARGET = TARGET_ARG
+LO, HI = TARGET * 0.94, TARGET * 1.05
 
 # 1. Pitch track every 0.1 s (2 s windows, harmonics 1-4 band centroid), smoothed over ~1 s.
 N = 1 << 18; fr = np.fft.rfftfreq(N, 1 / sr); hop = 0.1
-times = np.arange(1.5, 23.0, hop); f0 = []
+times = np.arange(START - 0.5, END + 1.0, hop); f0 = []
 for t in times:
     a = int((t - 1.0) * sr); seg = m[a:a + 2 * sr]
     S = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), N))
     ests = []
     for h in (1, 2, 3, 4):
-        lo, hi = np.searchsorted(fr, h * 69), np.searchsorted(fr, h * 77)
+        lo, hi = np.searchsorted(fr, h * LO), np.searchsorted(fr, h * HI)
         band = S[lo:hi] ** 2; ests.append((fr[lo:hi] * band).sum() / band.sum() / h)
     f0.append(np.median(ests))
 f0 = np.convolve(np.array(f0), np.ones(9) / 9, mode="same")
 
 # 2. Varispeed: read faster where the choir sags, slower where it rises, so the pitch holds at TARGET.
-START, END = 2.0, 22.0
 pos = [START * sr]
 while pos[-1] < END * sr - 2:
     t = pos[-1] / sr
@@ -56,7 +61,7 @@ for t in np.arange(1, 2 * L / sr - 2, 2.0):
     seg = y[int(t * sr):int((t + 2) * sr)]; S = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), N))
     ests = []
     for h in (1, 2, 3, 4):
-        lo, hi = np.searchsorted(fr, h * 69), np.searchsorted(fr, h * 77)
+        lo, hi = np.searchsorted(fr, h * LO), np.searchsorted(fr, h * HI)
         band = S[lo:hi] ** 2; ests.append((fr[lo:hi] * band).sum() / band.sum() / h)
     print(f"{t:5.1f}s {1200*np.log2(np.median(ests)/TARGET):+5.1f} c", end=" |")
 print()
