@@ -73,8 +73,12 @@ function clickOutputOf(ctx: BaseAudioContext): AudioNode {
  */
 const BOARD_RATIOS = [1, 2.32, 4.07] as const;
 const BOARD_LEVELS = [1, 0.45, 0.2] as const;
-const STRIKE = { hz: 640, gain: 0.32, decayS: 0.09 };
-const ACCENT_STRIKE = { hz: 470, gain: 0.5, decayS: 0.13 };
+/*
+ * High and short, above the Ison and the Degrees: struck at 640 and 470 Hz for 90 to 130 ms, the board sat in their
+ * range and covered them on every chronos.
+ */
+const STRIKE = { hz: 1050, gain: 0.32, decayS: 0.05 };
+const ACCENT_STRIKE = { hz: 820, gain: 0.5, decayS: 0.07 };
 const KNOCK_HZ = 2400;
 const KNOCK_DECAY_S = 0.018;
 /** The first click waits a moment so its attack is not cut off. */
