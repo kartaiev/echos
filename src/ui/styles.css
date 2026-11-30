@@ -2797,9 +2797,25 @@ a {
 }
 
 /*
- * The upright ladder has room at both ends: its top and bottom keys stand half outside it, so a 24px margin left the
- * top key touching the setup line and the lowest key under the transport bar even when scrolled to the end.
+ * The same gap above the top key in every Mode: the keys stand half outside the ladder and their height changes with
+ * the Mode, and the drawing range can reach past the highest or lowest Degree, so the margins are worked out from
+ * where the end keys stand (--top-room, --bottom-room, set by the Ladder). 16px from the setup line to the top key;
+ * 24px from the lowest key to the transport bar once the page is scrolled to the end.
  */
 .ladder--vertical {
-  margin-block: 48px;
+  --key-h: min(48px, var(--ladder-height) * 16 / var(--moria-span, 130) - 4px);
+  --box-h: var(--ladder-height);
+  margin-top: calc(16px + var(--key-h) / 2 - var(--box-h) * var(--top-room, 0));
+  margin-bottom: calc(24px + var(--key-h) / 2 - var(--box-h) * var(--bottom-room, 0));
+  /* Where a margin goes below zero the empty box reaches under the setup line: only the keys take a touch. */
+  pointer-events: none;
+}
+
+.ladder--vertical .ladder__degree {
+  pointer-events: auto;
+}
+
+.ladder--vertical.ladder--one-side {
+  --key-h: min(48px, var(--one-height) / var(--steps) - 6px);
+  --box-h: var(--one-height);
 }
