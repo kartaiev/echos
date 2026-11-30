@@ -2875,3 +2875,41 @@ a {
 .ladder--vertical {
   margin-bottom: 52px;
 }
+
+/* Finer still, so the cord and the knots weigh as little as the metal cross they end in. */
+.ladder__rail {
+  width: 6px;
+  margin-left: -3px;
+  background-size: 4.5px auto;
+}
+
+.ladder--horizontal .ladder__rail {
+  height: 6px;
+  margin: -3px 0 0;
+  background-size: auto 4.5px;
+}
+
+.ladder__bead,
+.ladder__bead.is-dominant,
+.ladder__bead.is-base,
+.ladder__bead.is-ison {
+  width: 14px;
+  height: 11px;
+  margin-left: -7px;
+}
+
+.ladder--horizontal .ladder__bead,
+.ladder--horizontal .ladder__bead.is-base,
+.ladder--horizontal .ladder__bead.is-ison {
+  width: 11px;
+  height: 14px;
+  margin: -7px 0 0;
+}
+
+.ladder--vertical .ladder__interval {
+  transform: translate(8px, 50%);
+}
+
+.ladder--horizontal .ladder__interval {
+  top: calc(50% + 6px);
+}
