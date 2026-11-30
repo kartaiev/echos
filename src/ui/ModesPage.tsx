@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CadenceKind, ModeVariantDescription, PlayedIntonation } from "../core/practice/PracticeSession";
-import { MELOS_IDS, MODE_IDS, type ModeVariantKey } from "../core/theory/modeVariants";
+import { MELOS_IDS, MODE_IDS, type ModeId, type ModeVariantKey } from "../core/theory/modeVariants";
 import type { DegreePosition } from "../core/theory/scale";
 import { degreeLabel, t } from "../i18n/translations";
 import { ModeJump, modeAnchor } from "./ModeJump";
 import { ModeName } from "./ModeName";
 import { intonationText } from "./intonationText";
+import { modeSignGlyphs } from "./martyriaGlyphs";
 
 interface ModesPageProps {
   describe: (key: ModeVariantKey) => ModeVariantDescription;
@@ -14,6 +15,40 @@ interface ModesPageProps {
 }
 
 const label = ({ name, octave }: DegreePosition) => degreeLabel(name, octave);
+
+/*
+ * Where each Mode's sign puts its ink, in Neanes at 100 units from the baseline origin: x, y (the top, negative is up),
+ * width and height. The signs differ widely (the 1st and 4th tall and narrow, the 3rd long and flat), so each is
+ * drawn into the same box by its own ink, centred, rather than at one font size.
+ */
+const MODE_SIGN_INK: Record<ModeId, readonly [number, number, number, number]> = {
+  first: [42, -126, 51, 147],
+  second: [36, -97, 134, 61],
+  third: [36, -78, 189, 78],
+  fourth: [31, -126, 62, 144],
+  "plagal-first": [36, -97, 121, 90],
+  "plagal-second": [36, -97, 159, 88],
+  grave: [34, -57, 107, 56],
+  "plagal-fourth": [36, -97, 130, 89],
+};
+
+/** A Mode's sign, fitted to the head of its card. */
+function ModeSign({ mode }: { mode: ModeId }) {
+  const [x, y, width, height] = MODE_SIGN_INK[mode];
+  const pad = 4;
+  return (
+    <svg
+      className="mode-card__sign"
+      viewBox={`${x - pad} ${y - pad} ${width + 2 * pad} ${height + 2 * pad}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <text x="0" y="0" fontSize="100">
+        {modeSignGlyphs(mode)}
+      </text>
+    </svg>
+  );
+}
 const keyOf = ({ mode, melos }: ModeVariantKey) => `${mode}/${melos}`;
 
 /** A card for every Mode Variant: its theory, its Intonation, and the way to practise it. */
@@ -37,8 +72,12 @@ export function ModesPage({ describe, onPlayIntonation, onPractise }: ModesPageP
       <ModeJump />
       {MODE_IDS.map((mode) => (
         <article key={mode} id={modeAnchor(mode)} className="mode-card">
-          <h3 tabIndex={-1}>
-            <ModeName mode={mode} />
+          {/* The Mode's own sign heads its card, in cinnabar, as the sign of a Mode opens a piece in a chant book. */}
+          <h3 tabIndex={-1} className="mode-card__title">
+            <ModeSign mode={mode} />
+            <span>
+              <ModeName mode={mode} />
+            </span>
           </h3>
           {MELOS_IDS.map((melos) => {
             const key = { mode, melos };
