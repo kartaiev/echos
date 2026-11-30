@@ -1,19 +1,132 @@
 import type { PlayingSound } from "./AudioOutput";
+import isonBassUrl from "../assets/ison/ison-bass.m4a?url";
+import isonChoirUrl from "../assets/ison/ison-choir.m4a?url";
 
 /**
- * The Ison's voice: a seven-voice male choir singing "o", built live from Web Audio nodes so it holds as long
- * as the student wants, on any pitch, and needs no recordings.
+ * The Ison's voice: two recorded choirs looped, the bass an octave below the Degree and the choir on it. It holds as
+ * long as the student wants, on any pitch.
  *
- * - Seven male glottal voices sing the Degree's pitch in unison across the stereo field (with subtle arrival-time
- *   offsets and independent harmonic phases), each with a faint tremor and a light breath of its own.
- * - The choir passes through stereo male "o" formant resonators (F1, F2, F3) and a soft low-pass filter, then a
- *   light stone room.
- * - It holds level. The voices were once detuned and drifting around the pitch, with a swept stereo chorus after
- *   them; voices a few cents apart beat against each other and the sweeping delay combed the sound, so the Ison
- *   swelled and sank by 12 to 15 dB every few seconds. In unison, without the chorus, it moves by under 1 dB.
+ * - Both are recordings looped seamlessly: a low male choir on D2 and a choir on E3. Each one's slow wander of pitch
+ *   was steadied to within 2 cents and its slow swells of loudness evened out, with a two-second crossfade where the
+ *   loop joins (`docs/ison-choir/makeloop.py`).
+ * - Each is raised by whole octaves with its vowel kept, then played at most about half an octave faster or slower
+ *   (see `voicing`), so the Ison always rises and falls with the Degree and stays a sung voice up to the top of the
+ *   ladder. The bass was once moved by octaves the other way, to stay near where it was sung, and the Ison fell an
+ *   octave as the Degrees rose past G#3.
+ * - Until the recordings have loaded (a moment after the first touch), or where the browser cannot decode them, a
+ *   seven-voice male choir built live from Web Audio nodes sings the Degree instead: glottal voices in unison across
+ *   the stereo field through male "o" formant resonators and a soft low-pass filter. Its voices were once detuned and
+ *   drifting with a swept chorus after them, and the Ison swelled and sank by 12 to 15 dB every few seconds; in
+ *   unison they move by under 1 dB.
+ * - All of it shares a light stone room, then is evened out by a limiter of its own at the end of its voice. Its
+ *   volume comes after that, so the volume is heard in full and nothing else that sounds can press it down (see
+ *   `webAudioOutput.ts`).
  * - Starting from silence swells in gently over 1.5 s; switching directly from one Degree to another while the
  *   Ison is already sounding crossfades in 80 ms so the pitch changes cleanly right on the beat even at quick tempi.
  */
+
+/**
+ * A recorded loop: its pitch and where the loop lies in the file, in seconds. Each file repeats its first quarter
+ * second after the loop, so the loop can start inside the file, away from the decoder's edges.
+ */
+interface Recording {
+  url: string;
+  hz: number;
+  loopStartS: number;
+  loopS: number;
+  /** Raises it back by what each octave up takes away (measured offline): 1, 2 or 4 taps keep less of the sound. */
+  octaveUpGains: readonly [number, number, number];
+  /** Level in the mix, the two loops being first set equally loud. */
+  gain: number;
+  /** Where it sounds: an octave below the Degree (0.5) or on it (1). */
+  ofDegree: number;
+}
+
+const SAMPLE_RATE = 48000;
+const BASS: Recording = {
+  url: isonBassUrl,
+  hz: 73.416,
+  loopStartS: 0.125,
+  loopS: 808384 / SAMPLE_RATE,
+  octaveUpGains: [1, 1.6, 2.9],
+  gain: 0.7,
+  ofDegree: 0.5,
+};
+const CHOIR: Recording = {
+  url: isonChoirUrl,
+  hz: 164.814,
+  loopStartS: 0.125,
+  loopS: 1099307 / SAMPLE_RATE,
+  octaveUpGains: [1, 1.6, 2.35],
+  // The choir loop is 3.3 dB quieter than the bass loop as recorded.
+  gain: 1.46,
+  ofDegree: 1,
+};
+
+const loaded = new Map<Recording, AudioBuffer>();
+const loading = new Set<Recording>();
+
+/** Fetches and decodes the recordings once; the Ison uses them from then on, on every context. */
+export function loadIsonRecordings(ctx: BaseAudioContext) {
+  for (const recording of [BASS, CHOIR]) load(ctx, recording);
+}
+
+function load(ctx: BaseAudioContext, recording: Recording) {
+  if (loaded.has(recording) || loading.has(recording) || typeof fetch !== "function") return;
+  loading.add(recording);
+  fetch(recording.url)
+    .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
+    // The callback form, which older Safari needs; newer browsers also return a promise.
+    .then((bytes) => new Promise<AudioBuffer>((resolve, reject) => void ctx.decodeAudioData(bytes, resolve, reject)))
+    .then((buffer) => {
+      loaded.set(recording, buffer);
+    })
+    .catch(() => {
+      // The built choir sings meanwhile; a later context may try again.
+      loading.delete(recording);
+    });
+}
+
+/**
+ * The recording raised by octaves with its vowel kept, so it stays a sung voice high up instead of turning thin and
+ * quick as it does when only played faster. Added to itself delayed by a half (or each quarter) of its period, only
+ * every second (or fourth) harmonic survives: the pitch rises one (or two) octaves while those harmonics keep the
+ * strengths the singers' vowel gave them.
+ */
+const MAX_OCTAVES_UP = 2;
+
+/** How a recording sung at `recordedHz` sounds at `target`: raised by whole octaves, then played a little faster or slower. */
+export function voicing(target: number, recordedHz: number): { octavesUp: number; rate: number; share: number } {
+  const octavesUp = Math.min(MAX_OCTAVES_UP, Math.max(0, Math.round(Math.log2(target / recordedHz))));
+  const rate = target / (recordedHz * 2 ** octavesUp);
+  return { octavesUp, rate, share: recordingWeight(rate) };
+}
+
+/** The bass choir one octave below the Degree. */
+export function bassVoicing(frequency: number) {
+  return voicing(frequency * BASS.ofDegree, BASS.hz);
+}
+
+/** The choir on the Degree. */
+export function choirVoicing(frequency: number) {
+  return voicing(frequency * CHOIR.ofDegree, CHOIR.hz);
+}
+
+/**
+ * How much of a recording to use at a playback rate: all of it within about half an octave of where it was sung,
+ * fading out further away (gone an octave up or a little more down), where the voices would sound too small or too
+ * thick. It is never moved by an octave to stay in range, so the Ison always rises and falls with the Degree.
+ */
+const FULL_SEMITONES = [-7.5, 6.5] as const;
+const GONE_SEMITONES = [-14, 12] as const;
+export function recordingWeight(rate: number): number {
+  const st = 12 * Math.log2(rate);
+  const [fullLow, fullHigh] = FULL_SEMITONES;
+  const [goneLow, goneHigh] = GONE_SEMITONES;
+  if (st < fullLow) return Math.max(0, (st - goneLow) / (fullLow - goneLow));
+  if (st > fullHigh) return Math.max(0, (goneHigh - st) / (goneHigh - fullHigh));
+  return 1;
+}
 
 /** Gentle swell from silence; fast legato crossfade when moving to another Degree while sounding. */
 const SWELL_S = 1.5;
@@ -29,6 +142,10 @@ const ROOM_SECONDS = 3.3;
 const ROOM_DARK_HZ = 1750;
 /** Overall level, calibrated so the Ison blends warmly under the Degrees and metronome clicks. */
 const OUTPUT_GAIN = 0.36;
+/** The recorded choirs against the built one, so the Ison sounds as loud once they have loaded. */
+const RECORDED_GAIN = 1;
+/** Where the Ison's own leveler starts evening it out. */
+const LEVEL_DB = -18;
 
 // Tuned by ear (vowel=48, brightness=75, breath=0, width=99, reverb=22, warmth=0).
 const VOWEL = 0.48;
@@ -199,25 +316,8 @@ function connectPanned(ctx: BaseAudioContext, source: AudioNode, merger: Channel
   source.connect(right).connect(merger, 0, 1);
 }
 
-/** The Ison's vox on a given context, at `frequency`, held until stopped, into `destination` (the speakers by default). */
-export function playIsonVox(
-  ctx: BaseAudioContext,
-  frequency: number,
-  volume: number,
-  startMs = 0,
-  destination: AudioNode = ctx.destination,
-): PlayingSound {
-  const start = ctx.currentTime + startMs / 1000;
-  const sources: AudioScheduledSourceNode[] = [];
-
-  // If the previous Ison stopped moments ago on this context, crossfade rapidly to the new Degree.
-  let legato = false;
-  if (lastStopped && lastStopped.ctx === ctx && nowMs() - lastStopped.stoppedAtMs <= LEGATO_HANDOFF_MS) {
-    legato = true;
-    lastStopped.shortenRelease();
-  }
-  lastStopped = null;
-
+/** The seven built male voices singing `frequency`, through their vocal tract: the Ison until the recordings load. */
+function builtChoir(ctx: BaseAudioContext, frequency: number, start: number, sources: AudioScheduledSourceNode[]): AudioNode {
   const reg = frequency > 250 ? 1 + Math.min(0.14, (frequency - 250) / 1400) : 1;
   const f1 = (325 + VOWEL * 220) * reg;
   const f2 = (600 + VOWEL * 390) * reg;
@@ -226,8 +326,6 @@ export function playIsonVox(
   const f3GainVal = 0.015 + BRIGHTNESS * BRIGHTNESS * 0.24;
   const centerLevel = 1.0 - WIDTH * 0.42;
   const outerLevel = WIDTH * 0.92;
-  const roomWet = REVERB * 1.1;
-  const roomDry = 1.0 - REVERB * 0.24;
   const chestShelfDb = -2.5 + WARMTH * 10.0;
 
   const centerBus = ctx.createChannelMerger(2);
@@ -310,9 +408,88 @@ export function playIsonVox(
   velvetLP.frequency.value = velvetHz;
   velvetLP.Q.value = 0.55;
   sway(ctx, velvetLP.frequency, 0.14, 30, start, sources);
+  tractOut.connect(warmthShelf).connect(velvetLP);
+  return velvetLP;
+}
 
-  const loudness = ctx.createGain();
-  loudness.gain.value = volume;
+/** The Ison's vox on a given context, at `frequency`, held until stopped, into `destination` (the speakers by default). */
+export function playIsonVox(
+  ctx: BaseAudioContext,
+  frequency: number,
+  volume: number,
+  startMs = 0,
+  destination: AudioNode = ctx.destination,
+): PlayingSound {
+  const start = ctx.currentTime + startMs / 1000;
+  const sources: AudioScheduledSourceNode[] = [];
+
+  // If the previous Ison stopped moments ago on this context, crossfade rapidly to the new Degree.
+  let legato = false;
+  if (lastStopped && lastStopped.ctx === ctx && nowMs() - lastStopped.stoppedAtMs <= LEGATO_HANDOFF_MS) {
+    legato = true;
+    lastStopped.shortenRelease();
+  }
+  lastStopped = null;
+
+  const bass = loaded.get(BASS) ?? null;
+  const choir = loaded.get(CHOIR) ?? null;
+  if (!bass || !choir) loadIsonRecordings(ctx);
+  return singIson(ctx, frequency, bass, choir, volume, start, legato, destination, sources);
+}
+
+/** A recorded loop at a voicing, raised by octaves through taps spread evenly over one period as played, into `into`. */
+function recordedVoice(
+  ctx: BaseAudioContext,
+  buffer: AudioBuffer,
+  recording: Recording,
+  { octavesUp, rate, share }: { octavesUp: number; rate: number; share: number },
+  start: number,
+  into: AudioNode,
+  sources: AudioScheduledSourceNode[],
+) {
+  if (share <= 0) return;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = recording.loopStartS;
+  source.loopEnd = recording.loopStartS + recording.loopS;
+  source.playbackRate.value = rate;
+  const level = ctx.createGain();
+  level.gain.value = RECORDED_GAIN * recording.gain * share * recording.octaveUpGains[octavesUp]!;
+  const taps = 2 ** octavesUp;
+  const periodS = 1 / (recording.hz * rate);
+  for (let k = 0; k < taps; k++) {
+    const tap = ctx.createGain();
+    tap.gain.value = 1 / taps;
+    if (k === 0) source.connect(tap);
+    else {
+      const delay = ctx.createDelay(0.05);
+      delay.delayTime.value = (k * periodS) / taps;
+      source.connect(delay).connect(tap);
+    }
+    tap.connect(level);
+  }
+  level.connect(into);
+  source.start(start, recording.loopStartS);
+  sources.push(source);
+}
+
+function singIson(
+  ctx: BaseAudioContext,
+  frequency: number,
+  bass: AudioBuffer | null,
+  choir: AudioBuffer | null,
+  volume: number,
+  start: number,
+  legato: boolean,
+  destination: AudioNode,
+  sources: AudioScheduledSourceNode[],
+): PlayingSound {
+  const voices = ctx.createGain();
+  // The recorded choir sings the Degree; until it has loaded, the built one does.
+  if (choir) recordedVoice(ctx, choir, CHOIR, choirVoicing(frequency), start, voices, sources);
+  else builtChoir(ctx, frequency, start, sources).connect(voices);
+  if (bass) recordedVoice(ctx, bass, BASS, bassVoicing(frequency), start, voices, sources);
 
   const swell = ctx.createGain();
   swell.gain.value = 0;
@@ -322,9 +499,11 @@ export function playIsonVox(
   const envelope = ctx.createGain();
   envelope.gain.value = 1;
 
-  tractOut.connect(warmthShelf).connect(velvetLP).connect(loudness).connect(swell).connect(envelope);
+  voices.connect(swell).connect(envelope);
 
-  // Light stone room behind the choir.
+  // Light stone room behind the choirs.
+  const roomWet = REVERB * 1.1;
+  const roomDry = 1.0 - REVERB * 0.24;
   const preDelay = ctx.createDelay(0.1);
   preDelay.delayTime.value = 0.03;
   const reverb = ctx.createConvolver();
@@ -337,7 +516,18 @@ export function playIsonVox(
   const output = ctx.createGain();
   envelope.connect(dryBus).connect(output);
   envelope.connect(preDelay).connect(reverb).connect(wetGain).connect(output);
-  output.connect(destination);
+
+  // The Ison is evened out on its own, then given its volume: it no longer shares a limiter with the Degrees, which
+  // pressed it down whenever one sounded, and the volume, set after the limiting, is heard in full.
+  const leveler = ctx.createDynamicsCompressor();
+  leveler.threshold.value = LEVEL_DB;
+  leveler.knee.value = 0;
+  leveler.ratio.value = 20;
+  leveler.attack.value = 0.001;
+  leveler.release.value = 0.2;
+  const loudness = ctx.createGain();
+  loudness.gain.value = volume;
+  output.connect(leveler).connect(loudness).connect(destination);
 
   let stopped = false;
   let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -350,7 +540,7 @@ export function playIsonVox(
       envelope.gain.cancelScheduledValues(now);
       envelope.gain.setValueCurveAtTime(sCurve(1, 0), now, RELEASE_S);
       for (const source of sources) source.stop(now + RELEASE_S);
-      disconnectTimer = setTimeout(() => output.disconnect(), (RELEASE_S + ROOM_SECONDS + 0.2) * 1000);
+      disconnectTimer = setTimeout(() => loudness.disconnect(), (RELEASE_S + ROOM_SECONDS + 0.2) * 1000);
 
       lastStopped = {
         ctx,
@@ -360,7 +550,7 @@ export function playIsonVox(
           envelope.gain.cancelScheduledValues(t);
           envelope.gain.setValueCurveAtTime(sCurve(1, 0), t, LEGATO_CROSSFADE_S);
           if (disconnectTimer !== undefined) clearTimeout(disconnectTimer);
-          disconnectTimer = setTimeout(() => output.disconnect(), (LEGATO_CROSSFADE_S + ROOM_SECONDS + 0.2) * 1000);
+          disconnectTimer = setTimeout(() => loudness.disconnect(), (LEGATO_CROSSFADE_S + ROOM_SECONDS + 0.2) * 1000);
         },
       };
     },
