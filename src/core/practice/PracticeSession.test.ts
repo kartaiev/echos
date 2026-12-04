@@ -455,7 +455,8 @@ describe("Practice Session: Intonations", () => {
     expect(played).toEqual({ text: "Ah-nah-nes", greekText: "Ά-να-νες", durationMs: 2400 });
     expect(audio.sounds.map(({ kind, startMs, durationMs }) => ({ kind, startMs, durationMs }))).toEqual([
       { kind: "intonation", startMs: 0, durationMs: 900 },
-      { kind: "intonation", startMs: 900, durationMs: 300 },
+      // Pa sung again right after itself: the first Pa stops 70 ms sooner, so the two are heard as two.
+      { kind: "intonation", startMs: 900, durationMs: 230 },
       { kind: "intonation", startMs: 1200, durationMs: 1200 },
     ]);
     // Ni, Pa, Pa.

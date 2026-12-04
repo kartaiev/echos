@@ -4,15 +4,38 @@ import { loadIsonRecordings, playIsonVox } from "./isonVox";
 import { logSound } from "./soundLog";
 
 /**
- * The soft tone of the Degrees and the intonation: a fundamental with a few overtones, with no vibrato or drift, so
- * its pitch is exact and intervals can be checked by ear. The Ison has a voice of its own (`isonVox.ts`).
+ * The voice of the Degrees and the Intonations: a duduk, made by synthesis. A double reed on a nearly cylindrical
+ * bore: strong low partials with the odd ones stronger, a nasal resonance in the mids, the top rolled off, and breath
+ * through the reed. Each note starts on its pitch with no scoop from below, so intervals can still be checked by ear;
+ * a light vibrato, a quarter of a morion each way, comes in only once the note has settled. Chosen by ear over the
+ * earlier plain soft tone and two duduks without vibrato. The Ison has a voice of its own (`isonVox.ts`).
  */
-const SOFT_TONE_HARMONICS = [1, 0.42, 0.24, 0.14, 0.08, 0.05, 0.03];
+const DUDUK = {
+  partials: 28,
+  /** Even partials against the odd ones around them. */
+  evenPartials: 0.55,
+  /** How fast the partials fall away: the n-th is n^-tilt. */
+  tilt: 1.15,
+  formantHz: 620,
+  cutoffHz: 2600,
+  /** The breath's level against the tone's. */
+  breath: 0.06,
+  /** A slow swell of the level, so a held note lives. */
+  driftHz: 0.35,
+  drift: 0.03,
+  vibratoHz: 5.2,
+  vibratoCents: 4,
+  vibratoDelayS: 0.35,
+  vibratoInS: 0.55,
+};
 
-const ATTACK_S = 0.05;
-const RELEASE_S = 0.15;
-/** The wave is scaled to a peak of 1; the Ison, a Degree and a click may sound together without clipping. */
-const PEAK_GAIN = 0.3;
+/** A soft start to three quarters, then a swell into the note. */
+const ATTACK_S = 0.07;
+const SWELL_S = 0.5;
+/** Short, so a Degree sung again right after itself is heard anew (`singPhrase` leaves it a gap). */
+const RELEASE_S = 0.08;
+/** The tone at its peak; the Ison, a Degree and a click may sound together without clipping. */
+const PEAK_GAIN = 0.2;
 /** Fade-out when a sound is cut off by the next one. */
 const CUT_OFF_S = 0.03;
 /** How quickly a volume change settles (time constant). */
@@ -649,32 +672,100 @@ function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): Playing
   };
 }
 
-/** The soft tone's wave, made once per context. */
-const softWaves = new WeakMap<AudioContext, PeriodicWave>();
-function softWave(ctx: AudioContext) {
-  let wave = softWaves.get(ctx);
+/** The duduk's wave, made once per context. */
+const dudukWaves = new WeakMap<AudioContext, PeriodicWave>();
+function dudukWave(ctx: AudioContext) {
+  let wave = dudukWaves.get(ctx);
   if (!wave) {
-    const imag = new Float32Array([0, ...SOFT_TONE_HARMONICS]);
+    const imag = new Float32Array(DUDUK.partials + 1);
+    for (let n = 1; n <= DUDUK.partials; n++) imag[n] = n ** -DUDUK.tilt * (n % 2 === 1 ? 1 : DUDUK.evenPartials);
     wave = ctx.createPeriodicWave(new Float32Array(imag.length), imag);
-    softWaves.set(ctx, wave);
+    dudukWaves.set(ctx, wave);
   }
   return wave;
 }
 
-/** One sound on a given context: the soft tone under an envelope. */
+/** Two seconds of noise for the breath, made once per context. */
+const breathBuffers = new WeakMap<AudioContext, AudioBuffer>();
+function breathBuffer(ctx: AudioContext) {
+  let buffer = breathBuffers.get(ctx);
+  if (!buffer) {
+    buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    breathBuffers.set(ctx, buffer);
+  }
+  return buffer;
+}
+
+/** One sound on a given context: the duduk under an envelope. */
 function playTone(ctx: AudioContext, sound: SoundRequest): PlayingSound {
   const start = ctx.currentTime + (sound.startMs ?? 0) / 1000;
   const end = sound.durationMs === null ? null : start + sound.durationMs / 1000;
+  const sources: AudioScheduledSourceNode[] = [];
 
   const source = ctx.createOscillator();
-  source.setPeriodicWave(softWave(ctx));
+  source.setPeriodicWave(dudukWave(ctx));
   source.frequency.value = sound.frequency;
+  sources.push(source);
+
+  const vibrato = ctx.createOscillator();
+  vibrato.frequency.value = DUDUK.vibratoHz;
+  const vibratoDepth = ctx.createGain();
+  vibratoDepth.gain.setValueAtTime(0, start);
+  vibratoDepth.gain.setValueAtTime(0, start + DUDUK.vibratoDelayS);
+  vibratoDepth.gain.linearRampToValueAtTime(DUDUK.vibratoCents, start + DUDUK.vibratoDelayS + DUDUK.vibratoInS);
+  vibrato.connect(vibratoDepth).connect(source.detune);
+  sources.push(vibrato);
+
+  // The colour: a nasal resonance, a second one higher, the top rolled off; the reed opens on the attack.
+  const body = ctx.createBiquadFilter();
+  body.type = "peaking";
+  body.frequency.value = DUDUK.formantHz;
+  body.Q.value = 1.3;
+  body.gain.value = 6;
+  const nasal = ctx.createBiquadFilter();
+  nasal.type = "peaking";
+  nasal.frequency.value = DUDUK.formantHz * 2.1;
+  nasal.Q.value = 1.6;
+  nasal.gain.value = 3;
+  const top = ctx.createBiquadFilter();
+  top.type = "lowpass";
+  top.Q.value = 0.5;
+  top.frequency.setValueAtTime(DUDUK.cutoffHz * 0.4, start);
+  top.frequency.exponentialRampToValueAtTime(DUDUK.cutoffHz, start + 0.18);
+
+  const swell = ctx.createGain();
+  swell.gain.value = 1;
+  const drift = ctx.createOscillator();
+  drift.frequency.value = DUDUK.driftHz;
+  const driftDepth = ctx.createGain();
+  driftDepth.gain.value = DUDUK.drift;
+  drift.connect(driftDepth).connect(swell.gain);
+  sources.push(drift);
+
+  // Breath through the reed, a puff on the attack.
+  const breath = ctx.createBufferSource();
+  breath.buffer = breathBuffer(ctx);
+  breath.loop = true;
+  const breathBand = ctx.createBiquadFilter();
+  breathBand.type = "bandpass";
+  breathBand.frequency.value = 2200;
+  breathBand.Q.value = 0.7;
+  const breathLevel = ctx.createGain();
+  breathLevel.gain.setValueAtTime(DUDUK.breath * 1.6, start);
+  breathLevel.gain.linearRampToValueAtTime(DUDUK.breath, start + 0.3);
+  breath.connect(breathBand).connect(breathLevel).connect(swell);
+  sources.push(breath);
 
   const envelope = ctx.createGain();
+  const swellEnd = end === null ? start + SWELL_S : Math.min(start + SWELL_S, end);
+  const attackEnd = Math.min(start + ATTACK_S, swellEnd);
   envelope.gain.setValueAtTime(0, start);
-  envelope.gain.linearRampToValueAtTime(PEAK_GAIN, start + ATTACK_S);
+  envelope.gain.linearRampToValueAtTime(PEAK_GAIN * 0.75, attackEnd);
+  if (swellEnd > attackEnd) envelope.gain.linearRampToValueAtTime(PEAK_GAIN, swellEnd);
   if (end !== null) {
-    envelope.gain.setValueAtTime(PEAK_GAIN, end);
+    envelope.gain.setValueAtTime(swellEnd > attackEnd ? PEAK_GAIN : PEAK_GAIN * 0.75, end);
     envelope.gain.linearRampToValueAtTime(0, end + RELEASE_S);
   }
   envelope.connect(outputOf(ctx));
@@ -683,10 +774,15 @@ function playTone(ctx: AudioContext, sound: SoundRequest): PlayingSound {
   loudness.gain.value = sound.volume;
   loudness.connect(envelope);
 
-  source.connect(loudness);
+  source.connect(body).connect(nasal).connect(top).connect(swell);
+  swell.connect(loudness);
 
-  source.start(start);
-  if (end !== null) source.stop(end + RELEASE_S);
+  for (const node of sources) {
+    // The breath starts somewhere in its noise, so two notes never breathe alike.
+    if (node === breath) breath.start(start, Math.random() * 1.5);
+    else node.start(start);
+  }
+  if (end !== null) for (const node of sources) node.stop(end + RELEASE_S);
 
   const finished = () => end !== null && ctx.currentTime >= end + RELEASE_S;
   let stopped = false;
@@ -700,7 +796,7 @@ function playTone(ctx: AudioContext, sound: SoundRequest): PlayingSound {
       envelope.gain.cancelScheduledValues(now);
       envelope.gain.setValueAtTime(envelope.gain.value, now);
       envelope.gain.linearRampToValueAtTime(0, now + CUT_OFF_S);
-      source.stop(now + CUT_OFF_S);
+      for (const node of sources) node.stop(now + CUT_OFF_S);
     },
     setVolume(volume: number) {
       if (stopped || finished()) return;
@@ -709,7 +805,7 @@ function playTone(ctx: AudioContext, sound: SoundRequest): PlayingSound {
   };
 }
 
-/** One sound on a given context: the Ison's vox, or the soft tone. */
+/** One sound on a given context: the Ison's vox, or the duduk. */
 function playVoice(ctx: AudioContext, sound: SoundRequest): PlayingSound {
   return sound.kind === "ison" ? playIsonVox(ctx, sound.frequency, sound.volume, sound.startMs, isonOutputOf(ctx)) : playTone(ctx, sound);
 }

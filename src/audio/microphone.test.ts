@@ -43,6 +43,16 @@ class FakeAudioContext {
   createPeriodicWave() {
     return {};
   }
+  createBiquadFilter() {
+    return Object.assign(new FakeNode(), { type: "", frequency: new FakeParam(), Q: new FakeParam(), gain: new FakeParam() });
+  }
+  createBuffer(channels: number, length: number) {
+    const data = new Float32Array(length);
+    return { numberOfChannels: channels, length, getChannelData: () => data };
+  }
+  createBufferSource() {
+    return Object.assign(new FakeNode(), { buffer: null, loop: false, start() {}, stop() {} });
+  }
   createAnalyser() {
     return Object.assign(new FakeNode(), { fftSize: 2048, getFloatTimeDomainData() {} });
   }
