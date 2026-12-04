@@ -305,7 +305,7 @@ a {
 
 .ladder__degree.is-base {
   border: 2px solid var(--cinnabar);
-  background: var(--cinnabar-soft);
+  background-color: var(--cinnabar-soft);
 }
 
 .ladder__degree.is-ison {
@@ -2838,4 +2838,92 @@ a {
   height: 44px;
   font-family: "Neanes", serif;
   fill: var(--cinnabar);
+}
+
+/*
+ * The Ladder's keys, and only they, have a little rounded volume, like smooth beads on the rope rather than glass:
+ * lighter where the light falls on top, a shade darker underneath, resting on a soft short shadow. Pressed, a key
+ * sinks in: the shadow moves inside. Every other button stays flat, so the keys the student sings with stand out as
+ * the instrument. (All the buttons had this volume for a moment; flat with raised keys read better.)
+ */
+:root {
+  --raise-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 55%, rgb(70 45 25 / 0.06));
+  --raise-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 1px rgb(70 45 25 / 0.08), 0 2px 4px -1px rgb(70 45 25 / 0.16);
+  --raise-fill-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.12));
+  --raise-fill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 1px rgb(70 45 25 / 0.12), 0 2px 5px -1px rgb(110 30 20 / 0.32);
+  --raise-tint-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 55%, rgb(110 30 20 / 0.1));
+  --raise-tint-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 1px rgb(110 30 20 / 0.14), 0 2px 5px -1px rgb(110 30 20 / 0.3);
+  --press-sheen: linear-gradient(to bottom, rgb(70 45 25 / 0.07), rgb(70 45 25 / 0) 60%);
+  --press-shadow: inset 0 1px 3px rgb(70 45 25 / 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --raise-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+    --raise-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 1px rgb(0 0 0 / 0.4), 0 2px 5px -1px rgb(0 0 0 / 0.55);
+    --raise-fill-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+    --raise-fill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.2),
+      0 1px 1px rgb(0 0 0 / 0.45), 0 2px 5px -1px rgb(0 0 0 / 0.6);
+    --raise-tint-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.25));
+    --raise-tint-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 1px rgb(0 0 0 / 0.45), 0 2px 5px -1px rgb(0 0 0 / 0.6);
+    --press-sheen: linear-gradient(to bottom, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0) 60%);
+    --press-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  --raise-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+  --raise-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 1px rgb(0 0 0 / 0.4), 0 2px 5px -1px rgb(0 0 0 / 0.55);
+  --raise-fill-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+  --raise-fill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 1px 1px rgb(0 0 0 / 0.45), 0 2px 5px -1px rgb(0 0 0 / 0.6);
+  --raise-tint-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.25));
+  --raise-tint-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 1px rgb(0 0 0 / 0.45), 0 2px 5px -1px rgb(0 0 0 / 0.6);
+  --press-sheen: linear-gradient(to bottom, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0) 60%);
+  --press-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55);
+}
+
+.ladder__degree {
+  background-image: var(--raise-sheen);
+  box-shadow: var(--raise-shadow);
+}
+
+/* The Base's soft cinnabar fill takes a brighter sheen and a warmer shadow, or its volume would vanish into the tint. */
+.ladder__degree.is-base {
+  background-image: var(--raise-tint-sheen);
+  box-shadow: var(--raise-tint-shadow);
+}
+
+.ladder__degree.is-ison {
+  background-image: var(--raise-fill-sheen);
+  box-shadow: var(--raise-fill-shadow);
+}
+
+/* The Attraction's bar along the bottom edge stays, inside the volume. */
+.ladder__degree.is-attracted {
+  box-shadow: inset 0 -4px 0 var(--cinnabar), var(--raise-shadow);
+}
+
+.ladder__degree:active {
+  background-image: var(--press-sheen);
+  box-shadow: var(--press-shadow);
+}
+
+.ladder__degree.is-attracted:active {
+  box-shadow: inset 0 -4px 0 var(--cinnabar), var(--press-shadow);
+}
+
+/* The keys still glide to new places when the Scale changes; the press answers at once. */
+.ladder__degree {
+  transition:
+    bottom 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    left 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.12s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder__degree {
+    transition: none;
+  }
 }
