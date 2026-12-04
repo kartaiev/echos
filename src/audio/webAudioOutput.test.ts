@@ -91,6 +91,9 @@ class FakeAudioContext {
   createBiquadFilter() {
     return Object.assign(new FakeNode(), { type: "", frequency: new FakeParam(), Q: new FakeParam(), gain: new FakeParam() });
   }
+  createWaveShaper() {
+    return Object.assign(new FakeNode(), { curve: null, oversample: "none" });
+  }
   createDelay() {
     return Object.assign(new FakeNode(), { delayTime: new FakeParam() });
   }
@@ -233,6 +236,18 @@ describe("Web Audio output", () => {
     expect(secondSwells[0]!.duration).toBeLessThanOrEqual(0.1);
     expect(secondSwells[0]!.values[0]).toBe(0);
     second.stop();
+  });
+
+  it("lets nothing out above -1 dB, and leaves quiet sound as it is", async () => {
+    const { ceilingCurve } = await import("./webAudioOutput");
+    const curve = ceilingCurve(2001);
+    const at = (x: number) => curve[Math.round(((x + 1) / 2) * (curve.length - 1))]!;
+
+    expect(Math.max(...curve.map(Math.abs))).toBeLessThan(10 ** (-1 / 20));
+    // Below the knee (-4.4 dB) the sound passes untouched: the Ison at full volume peaks about -4.7 dB.
+    for (const x of [0, 0.1, -0.3, 0.5, -0.58]) expect(at(x)).toBeCloseTo(x, 2);
+    // Above it, louder stays louder: the bend never folds back.
+    for (let i = 1; i < curve.length; i++) expect(curve[i]!).toBeGreaterThanOrEqual(curve[i - 1]!);
   });
 
   it("sings the Degrees and the intonation in the same duduk", async () => {
