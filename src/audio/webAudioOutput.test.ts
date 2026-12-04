@@ -5,7 +5,10 @@ class FakeParam {
   value = 0;
   modulatedBy: unknown[] = [];
   setValueAtTime() {}
-  linearRampToValueAtTime() {}
+  ramps: number[] = [];
+  linearRampToValueAtTime(value: number) {
+    this.ramps.push(value);
+  }
   exponentialRampToValueAtTime() {}
   setTargetAtTime() {}
   cancelScheduledValues() {}
@@ -144,18 +147,23 @@ describe("Web Audio output", () => {
     vi.resetModules();
   });
 
-  it("plays a soft tone at exactly the Degree's pitch, with nothing moving it", async () => {
+  it("plays a duduk on exactly the Degree's pitch, moved only by a light vibrato", async () => {
     const { createWebAudioOutput } = await import("./webAudioOutput");
 
     createWebAudioOutput().playSound({ kind: "degree", frequency: 130.81, durationMs: 1200, vowel: "a", volume: 1 });
 
-    expect(oscillators).toHaveLength(1);
-    const [tone] = oscillators;
-    expect(tone!.frequency.value).toBe(130.81);
-    expect(tone!.frequency.modulatedBy).toEqual([]);
-    expect(tone!.detune.modulatedBy).toEqual([]);
-    // A few overtones over the fundamental, falling away.
-    expect(tone!.wave).toEqual([1, 0.42, 0.24, 0.14, 0.08, 0.05, 0.03]);
+    const tone = oscillators.find((o) => o.wave !== null)!;
+    expect(tone.frequency.value).toBe(130.81);
+    // No scoop: nothing glides the pitch into the note.
+    expect(tone.frequency.modulatedBy).toEqual([]);
+    // The vibrato is the only thing on the detune, and it reaches no more than a quarter of a morion (1200/72/4 cents).
+    expect(tone.detune.modulatedBy).toHaveLength(1);
+    const depth = (tone.detune.modulatedBy[0] as unknown as { gain: FakeParam }).gain;
+    expect(Math.max(...depth.ramps)).toBeLessThanOrEqual(1200 / 72 / 4);
+    // A reed's partials: falling away, each odd one stronger than the even one above it.
+    const wave = tone.wave!;
+    expect(wave[0]).toBe(1);
+    for (let n = 1; n < wave.length; n += 2) expect(wave[n - 1]!).toBeGreaterThan(wave[n]!);
   });
 
   it("sings the Ison as a male choir whose pitch is centred evenly on the Degree", async () => {
@@ -227,13 +235,16 @@ describe("Web Audio output", () => {
     second.stop();
   });
 
-  it("keeps the soft tone for the Degrees and the intonation", async () => {
+  it("sings the Degrees and the intonation in the same duduk", async () => {
     const { createWebAudioOutput } = await import("./webAudioOutput");
+    const output = createWebAudioOutput();
 
-    createWebAudioOutput().playSound({ kind: "intonation", frequency: 146.83, durationMs: 800, vowel: "a", volume: 1 });
+    output.playSound({ kind: "degree", frequency: 146.83, durationMs: 800, vowel: "a", volume: 1 });
+    output.playSound({ kind: "intonation", frequency: 146.83, durationMs: 800, vowel: "a", volume: 1 });
 
-    expect(oscillators).toHaveLength(1);
-    expect(oscillators[0]!.wave).toEqual([1, 0.42, 0.24, 0.14, 0.08, 0.05, 0.03]);
+    const voices = oscillators.filter((o) => o.wave !== null);
+    expect(voices).toHaveLength(2);
+    expect(voices[1]!.wave).toEqual(voices[0]!.wave);
   });
 });
 

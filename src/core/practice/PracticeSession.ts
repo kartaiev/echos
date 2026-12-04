@@ -40,6 +40,8 @@ const INTONATION_CHRONOS_MS = chronosMs(100);
 /** Degrees and Intonations always sing "a" at full volume; only the Ison voice is adjustable. */
 const SUNG_VOWEL = "a";
 const SUNG_VOLUME = 1;
+/** The breath between a Degree and the same Degree sung again, as a duduk player tongues a repeated note. */
+const REPEAT_GAP_MS = 70;
 
 /** The ladder covers the range most Modes use: low Ke to high Ga'. */
 const LADDER_LOWEST: DegreePosition = { name: "Ke", octave: -1 };
@@ -343,8 +345,11 @@ export function createPracticeSession({
   function singPhrase(kind: "intonation" | "degree", steps: { frequency: number; durationMs: number }[]): number {
     phraseSounds.forEach((sound) => sound.stop());
     let startMs = 0;
-    phraseSounds = steps.map(({ frequency, durationMs }) => {
-      const sound = audio.playSound({ kind, frequency, startMs, durationMs, vowel: SUNG_VOWEL, volume: SUNG_VOLUME });
+    phraseSounds = steps.map(({ frequency, durationMs }, i) => {
+      // A Degree sung again right after itself is sung anew: the first stops a little sooner, so two are heard.
+      const sungAgain = steps[i + 1]?.frequency === frequency;
+      const sounding = sungAgain ? Math.max(durationMs / 2, durationMs - REPEAT_GAP_MS) : durationMs;
+      const sound = audio.playSound({ kind, frequency, startMs, durationMs: sounding, vowel: SUNG_VOWEL, volume: SUNG_VOLUME });
       startMs += durationMs;
       return sound;
     });
