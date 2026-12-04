@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CadenceKind, ModeVariantDescription, PlayedIntonation } from "../core/practice/PracticeSession";
-import { MELOS_IDS, MODE_IDS, type ModeId, type ModeVariantKey } from "../core/theory/modeVariants";
+import { MELOS_IDS, MODE_IDS, type Intonation, type MelosId, type ModeId, type ModeVariantKey } from "../core/theory/modeVariants";
 import type { DegreePosition } from "../core/theory/scale";
-import { degreeLabel, t } from "../i18n/translations";
+import { currentLanguage, degreeLabel, t } from "../i18n/translations";
 import { ModeJump, modeAnchor } from "./ModeJump";
 import { ModeName } from "./ModeName";
 import { intonationText } from "./intonationText";
+import { modeCardLayout } from "./modeCardLayout";
 import { modeSignGlyphs } from "./martyriaGlyphs";
 
 interface ModesPageProps {
@@ -51,7 +52,34 @@ function ModeSign({ mode }: { mode: ModeId }) {
 }
 const keyOf = ({ mode, melos }: ModeVariantKey) => `${mode}/${melos}`;
 
-/** A card for every Mode Variant: its theory, its Intonation, and the way to practise it. */
+/** The names of one or more Melos, as one phrase: "Heirmologic and Sticheraric". */
+function melosNames(melos: readonly MelosId[]): string {
+  return new Intl.ListFormat(currentLanguage(), { type: "conjunction" }).format(melos.map((m) => t(`melos.${m}`)));
+}
+
+function IntonationRow({ intonation, playing }: { intonation: Intonation; playing: boolean }) {
+  return (
+    <>
+      <dt>{t("modes.intonation")}</dt>
+      <dd>
+        <span className={"mode-card__intonation" + (playing ? " is-playing" : "")}>{intonationText(intonation)}</span>
+      </dd>
+    </>
+  );
+}
+
+function PlayIntonationButton({ name, onClick }: { name: string; onClick: () => void }) {
+  return (
+    <button type="button" className="secondary-button" aria-label={`${t("modes.playIntonation")}: ${name}`} onClick={onClick}>
+      {t("modes.playIntonation")}
+    </button>
+  );
+}
+
+/**
+ * A card for every Mode: each Melos's theory, its Intonation, and the way to practise it, with nothing said twice
+ * where Melos agree (see `modeCardLayout`).
+ */
 export function ModesPage({ describe, onPlayIntonation, onPractise }: ModesPageProps) {
   // The card whose Intonation is sounding; its text is highlighted until the Intonation ends.
   const [playingKey, setPlayingKey] = useState<string | null>(null);
@@ -79,69 +107,74 @@ export function ModesPage({ describe, onPlayIntonation, onPractise }: ModesPageP
               <ModeName mode={mode} />
             </span>
           </h3>
-          {MELOS_IDS.map((melos) => {
-            const key = { mode, melos };
-            const variant = describe(key);
-            const cadencesOf = (kind: CadenceKind) =>
-              variant.cadences.value.filter((c) => c.kind === kind).map((c) => label(c.degree));
-            const isPlaying = playingKey === keyOf(key);
-            // Sixteen cards carry the same two buttons; each is read with its own Mode Variant.
-            const variantName = `${t(`mode.${mode}`)}, ${t(`melos.${melos}`)}`;
+          {(() => {
+            const layout = modeCardLayout(MELOS_IDS.map((melos) => ({ melos, variant: describe({ mode, melos }) })));
+            const shared = layout.sharedIntonation;
+            const sharedKey = shared && { mode, melos: shared.melos[0]! };
             return (
-              <div key={melos} className="mode-card__variant">
-                <h4>{t(`melos.${melos}`)}</h4>
-                <dl>
-                  <dt>{t("modes.genus")}</dt>
-                  <dd>{t(`genus.${variant.genus}`)}</dd>
-                  <dt>{t("modes.base")}</dt>
-                  <dd>{label(variant.base)}</dd>
-                  <dt>{t("modes.dominants")}</dt>
-                  <dd>{variant.dominants.map(label).join(" · ")}</dd>
-                  <dt>{t("modes.cadences")}</dt>
-                  <dd>
-                    {(["complete", "incomplete"] as const).map((kind) =>
-                      cadencesOf(kind).length > 0 ? (
-                        <span key={kind} className="mode-card__cadence">
-                          {t(`modes.cadence.${kind}`, { degrees: cadencesOf(kind).join(" · ") })}
-                        </span>
-                      ) : null,
-                    )}
-                  </dd>
-                  {/* No row at all where the Intonation is not known yet. */}
-                  {variant.intonation && (
-                    <>
-                      <dt>{t("modes.intonation")}</dt>
-                      <dd>
-                        <span className={"mode-card__intonation" + (isPlaying ? " is-playing" : "")}>
-                          {intonationText(variant.intonation)}
-                        </span>
-                      </dd>
-                    </>
-                  )}
-                </dl>
-                <div className="mode-card__actions">
-                  {variant.intonation && (
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      aria-label={`${t("modes.playIntonation")}: ${variantName}`}
-                      onClick={() => playIntonation(key)}
-                    >
-                      {t("modes.playIntonation")}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="primary-button"
-                    aria-label={`${t("modes.practise")}: ${variantName}`}
-                    onClick={() => onPractise(key)}
-                  >
-                    {t("modes.practise")}
-                  </button>
-                </div>
-              </div>
+              <>
+                {shared && sharedKey && (
+                  // Sung the same in every Melos: shown and played once, above what differs between them.
+                  <div className="mode-card__variant">
+                    <h4>{melosNames(shared.melos)}</h4>
+                    <dl>
+                      <IntonationRow intonation={shared.intonation} playing={playingKey === keyOf(sharedKey)} />
+                    </dl>
+                    <div className="mode-card__actions">
+                      <PlayIntonationButton
+                        name={`${t(`mode.${mode}`)}, ${melosNames(shared.melos)}`}
+                        onClick={() => playIntonation(sharedKey)}
+                      />
+                    </div>
+                  </div>
+                )}
+                {layout.blocks.map(({ melos: melosOfBlock, variant, showsIntonation }) => {
+                  const key = { mode, melos: melosOfBlock[0]! };
+                  const cadencesOf = (kind: CadenceKind) =>
+                    variant.cadences.value.filter((c) => c.kind === kind).map((c) => label(c.degree));
+                  // Each block's buttons are read with its own Mode Variant.
+                  const variantName = `${t(`mode.${mode}`)}, ${melosNames(melosOfBlock)}`;
+                  const intonation = showsIntonation ? variant.intonation : null;
+                  return (
+                    <div key={melosOfBlock.join("+")} className="mode-card__variant">
+                      <h4>{melosNames(melosOfBlock)}</h4>
+                      <dl>
+                        <dt>{t("modes.genus")}</dt>
+                        <dd>{t(`genus.${variant.genus}`)}</dd>
+                        <dt>{t("modes.base")}</dt>
+                        <dd>{label(variant.base)}</dd>
+                        <dt>{t("modes.dominants")}</dt>
+                        <dd>{variant.dominants.map(label).join(" · ")}</dd>
+                        <dt>{t("modes.cadences")}</dt>
+                        <dd>
+                          {(["complete", "incomplete"] as const).map((kind) =>
+                            cadencesOf(kind).length > 0 ? (
+                              <span key={kind} className="mode-card__cadence">
+                                {t(`modes.cadence.${kind}`, { degrees: cadencesOf(kind).join(" · ") })}
+                              </span>
+                            ) : null,
+                          )}
+                        </dd>
+                        {/* No row at all where the Intonation is not known yet, or is shown once above. */}
+                        {intonation && <IntonationRow intonation={intonation} playing={playingKey === keyOf(key)} />}
+                      </dl>
+                      <div className="mode-card__actions">
+                        {intonation && <PlayIntonationButton name={variantName} onClick={() => playIntonation(key)} />}
+                        <button
+                          type="button"
+                          className="primary-button"
+                          aria-label={`${t("modes.practise")}: ${variantName}`}
+                          onClick={() => onPractise(key)}
+                        >
+                          {t("modes.practise")}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
             );
-          })}
+          })()}
         </article>
       ))}
     </section>
