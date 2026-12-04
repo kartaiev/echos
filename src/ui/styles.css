@@ -2839,3 +2839,165 @@ a {
   font-family: "Neanes", serif;
   fill: var(--cinnabar);
 }
+
+/*
+ * Buttons with a little rounded volume, like a smooth bead rather than glass: lighter where the light falls on top,
+ * a shade darker underneath, resting on a soft short shadow. Pressed, a button sinks in: the shadow moves inside.
+ * A chosen state (the Mode jumped to, the Tempo Preset, an open Fthora bar, the running metronome) stays pressed
+ * in, and a Segmented control's track is a shallow groove its chosen button rests in. The Ladder's keys are knots on
+ * the rope and keep their own look.
+ */
+:root {
+  --raise-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 55%, rgb(70 45 25 / 0.06));
+  --raise-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 1px rgb(70 45 25 / 0.08), 0 2px 4px -1px rgb(70 45 25 / 0.16);
+  --raise-fill-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.12));
+  --raise-fill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 1px rgb(70 45 25 / 0.12), 0 2px 5px -1px rgb(110 30 20 / 0.32);
+  --press-sheen: linear-gradient(to bottom, rgb(70 45 25 / 0.07), rgb(70 45 25 / 0) 60%);
+  --press-shadow: inset 0 1px 3px rgb(70 45 25 / 0.22);
+  --groove-shadow: inset 0 1px 2px rgb(70 45 25 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --raise-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+    --raise-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 1px rgb(0 0 0 / 0.4), 0 2px 5px -1px rgb(0 0 0 / 0.55);
+    --raise-fill-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+    --raise-fill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.2),
+      0 1px 1px rgb(0 0 0 / 0.45), 0 2px 5px -1px rgb(0 0 0 / 0.6);
+    --press-sheen: linear-gradient(to bottom, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0) 60%);
+    --press-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55);
+    --groove-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme="dark"] {
+  --raise-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+  --raise-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 1px rgb(0 0 0 / 0.4), 0 2px 5px -1px rgb(0 0 0 / 0.55);
+  --raise-fill-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.2));
+  --raise-fill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 1px 1px rgb(0 0 0 / 0.45), 0 2px 5px -1px rgb(0 0 0 / 0.6);
+  --press-sheen: linear-gradient(to bottom, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0) 60%);
+  --press-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55);
+  --groove-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.secondary-button,
+.mode-jump button,
+.mode-picker__mode,
+.setup__summary,
+.setup__fthora,
+.transport__select,
+.transport__more,
+.transport__stop,
+.transport__resume,
+.transport__beat,
+.tempo-presets__preset,
+.tempo-step:not(:disabled),
+.segmented button.is-selected {
+  background-image: var(--raise-sheen);
+  box-shadow: var(--raise-shadow);
+}
+
+.segmented button.is-selected {
+  box-shadow: 0 0 0 1px var(--line), var(--raise-shadow);
+}
+
+.primary-button {
+  background-image: var(--raise-fill-sheen);
+  box-shadow: var(--raise-fill-shadow);
+}
+
+.segmented {
+  box-shadow: var(--groove-shadow);
+}
+
+.primary-button,
+.secondary-button,
+.mode-jump button,
+.mode-picker__mode,
+.setup__summary,
+.setup__fthora,
+.transport__select,
+.transport__more,
+.transport__stop,
+.transport__resume,
+.transport__beat,
+.tempo-presets__preset,
+.tempo-step,
+.segmented button {
+  transition:
+    box-shadow 0.12s ease-out,
+    transform 0.12s ease-out;
+}
+
+.primary-button:active,
+.secondary-button:active,
+.mode-jump button:active,
+.mode-jump button[aria-current],
+.mode-picker__mode:active,
+.setup__summary:active,
+.setup__fthora:active,
+.setup__fthora[aria-pressed="true"],
+.transport__select:active,
+.transport__more:active,
+.transport__stop:active,
+.transport__resume:active,
+.transport__beat:active,
+.transport__beat.is-running,
+.tempo-presets__preset:active,
+.tempo-presets__preset.is-selected,
+.tempo-step:not(:disabled):active,
+.segmented button:active {
+  background-image: var(--press-sheen);
+  box-shadow: var(--press-shadow);
+}
+
+.primary-button:active,
+.secondary-button:active,
+.mode-jump button:active,
+.mode-picker__mode:active,
+.setup__summary:active,
+.setup__fthora:active,
+.transport__more:active,
+.transport__stop:active,
+.transport__resume:active,
+.transport__beat:active,
+.tempo-presets__preset:active,
+.tempo-step:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-button,
+  .secondary-button,
+  .mode-jump button,
+  .mode-picker__mode,
+  .setup__summary,
+  .setup__fthora,
+  .transport__select,
+  .transport__more,
+  .transport__stop,
+  .transport__resume,
+  .transport__beat,
+  .tempo-presets__preset,
+  .tempo-step,
+  .segmented button {
+    transition: none;
+  }
+
+  .primary-button:active,
+  .secondary-button:active,
+  .mode-jump button:active,
+  .mode-picker__mode:active,
+  .setup__summary:active,
+  .setup__fthora:active,
+  .transport__more:active,
+  .transport__stop:active,
+  .transport__resume:active,
+  .transport__beat:active,
+  .tempo-presets__preset:active,
+  .tempo-step:active {
+    transform: none;
+  }
+}
