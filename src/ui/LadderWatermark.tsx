@@ -1,8 +1,8 @@
 /**
- * A watermark around the vertical Ladder: acanthus scrolls in the corners, a rosette on each side, a ringed
- * medallion behind the middle (no cross in it), and a hairline with scrolled ends above and below. Faint, so it is
- * felt rather than read; it sits under the keys and takes no touches. The corner scrolls and rosettes were first
- * drawn for the design experiment.
+ * A watermark around the vertical Ladder: small acanthus scrolls in the corners of the screen and a rosette on each
+ * side, clear of the keys. Faint, so it is felt rather than read; it takes no touches. The scrolls and rosettes were
+ * first drawn for the design experiment. A medallion behind the middle and scrolled rules above and below were
+ * tried and set aside.
  */
 
 function CornerScroll({ corner }: { corner: "tl" | "tr" | "bl" | "br" }) {
@@ -40,57 +40,15 @@ function Rosette({ className }: { className: string }) {
   );
 }
 
-/** Two rings with a band of pearls between them, and a small lozenge at each quarter. */
-function Medallion() {
-  const pearls = Array.from({ length: 60 }, (_, i) => {
-    const a = (i / 60) * 2 * Math.PI;
-    return <circle key={i} cx={100 + 89 * Math.cos(a)} cy={100 + 89 * Math.sin(a)} r="1.25" />;
-  });
-  return (
-    <svg className="watermark__medallion" viewBox="0 0 200 200" fill="currentColor">
-      <g fill="none" stroke="currentColor">
-        <circle cx="100" cy="100" r="96" strokeWidth="0.8" />
-        <circle cx="100" cy="100" r="93.2" strokeWidth="0.35" />
-        <circle cx="100" cy="100" r="84.8" strokeWidth="0.35" />
-        <circle cx="100" cy="100" r="82" strokeWidth="0.8" />
-      </g>
-      {pearls}
-      {[0, 90, 180, 270].map((turn) => (
-        <path key={turn} d="M100 0 103.4 4 100 8 96.6 4Z" transform={`rotate(${turn} 100 100)`} />
-      ))}
-    </svg>
-  );
-}
-
-/** A hairline with a scroll at each end and a rosette in the middle. */
-function Rule({ place }: { place: "top" | "bottom" }) {
-  return (
-    <div className={`watermark__rule watermark__rule--${place}`}>
-      <svg className="watermark__scroll" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round">
-        <path d="M18 5.8C13.6 5.8 12 2 7.5 2 3.6 2 1.4 4.7 2.3 7.7 3.1 10.2 6.2 10.6 7.8 9 9 7.8 8.6 6.1 7 5.8 5.8 5.6 5.2 6.8 6 7.4" />
-      </svg>
-      <span className="watermark__line" />
-      <Rosette className="watermark__knot" />
-      <span className="watermark__line" />
-      <svg className="watermark__scroll watermark__scroll--end" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round">
-        <path d="M18 5.8C13.6 5.8 12 2 7.5 2 3.6 2 1.4 4.7 2.3 7.7 3.1 10.2 6.2 10.6 7.8 9 9 7.8 8.6 6.1 7 5.8 5.8 5.6 5.2 6.8 6 7.4" />
-      </svg>
-    </div>
-  );
-}
-
 export function LadderWatermark() {
   return (
     <div className="watermark" aria-hidden="true">
-      <Medallion />
       <CornerScroll corner="tl" />
       <CornerScroll corner="tr" />
       <CornerScroll corner="bl" />
       <CornerScroll corner="br" />
       <Rosette className="watermark__side watermark__side--left" />
       <Rosette className="watermark__side watermark__side--right" />
-      <Rule place="top" />
-      <Rule place="bottom" />
     </div>
   );
 }
