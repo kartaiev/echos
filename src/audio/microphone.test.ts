@@ -53,6 +53,9 @@ class FakeAudioContext {
   createBufferSource() {
     return Object.assign(new FakeNode(), { buffer: null, loop: false, start() {}, stop() {} });
   }
+  createWaveShaper() {
+    return Object.assign(new FakeNode(), { curve: null, oversample: "none" });
+  }
   createAnalyser() {
     return Object.assign(new FakeNode(), { fftSize: 2048, getFloatTimeDomainData() {} });
   }

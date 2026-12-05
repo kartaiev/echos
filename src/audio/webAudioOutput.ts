@@ -51,28 +51,56 @@ const VOLUME_GLIDE_S = 0.05;
  * - The metronome: straight out at a fixed level. Through a shared limiter every strike pressed the Ison down with
  *   the beat.
  *
- * The levels leave room for all three at once: with the Ison at full volume, Degrees and the metronome, the sum
- * peaks about -1.7 dB, measured offline. Where peaks of all three still meet, the safety limiter, which sits above
- * everything else, takes them off for a moment; under it the Ison moves by well under a decibel.
+ * The levels leave room for all three at once. Where peaks of all three still meet, the safety limiter, which sits
+ * above everything else, takes them off for a moment, and the ceiling after it keeps every peak under -1 dB: with the
+ * Ison at full volume, Degrees and the metronome, the sum peaks -1.4 dB, measured offline. The Ison alone never
+ * reaches either of them.
  */
 const MASTER_GAIN = 2.5;
 const LIMIT_DB = -9;
 const TONES_TRIM = 0.6;
-const ISON_LEVEL = 1;
+/** The Ison at its default volume (0.6) measures -16 LUFS, the same on every Degree. */
+const ISON_LEVEL = 1.1;
 const CLICK_LEVEL = 0.25;
 const SAFETY_DB = -1;
+
+/**
+ * The last stage, a ceiling at -1 dB the sound cannot pass. The safety limiter above is a browser compressor, which
+ * lets the fastest peaks through: with the Ison at full volume, Degrees and the metronome, the sum reached -0.3 dB.
+ * The ceiling leaves everything below -4.4 dB untouched and rounds off only what is above, ever closer to -1 dB.
+ */
+const CEILING_DB = -1;
+const CEILING_KNEE_DB = -4.4;
+
+/** The ceiling's curve: straight up to the knee, then a soft bend that never reaches the ceiling. */
+export function ceilingCurve(points = 4097): Float32Array<ArrayBuffer> {
+  const ceiling = 10 ** (CEILING_DB / 20);
+  const knee = 10 ** (CEILING_KNEE_DB / 20);
+  const curve = new Float32Array(points);
+  for (let i = 0; i < points; i++) {
+    const x = (i / (points - 1)) * 2 - 1;
+    const size = Math.abs(x);
+    const y = size <= knee ? size : knee + (ceiling - knee) * Math.tanh((size - knee) / (ceiling - knee));
+    curve[i] = Math.sign(x) * y;
+  }
+  return curve;
+}
 
 const masters = new WeakMap<BaseAudioContext, AudioNode>();
 function masterOf(ctx: BaseAudioContext): AudioNode {
   let master = masters.get(ctx);
   if (!master) {
+    const ceiling = ctx.createWaveShaper();
+    ceiling.curve = ceilingCurve();
+    ceiling.oversample = "4x";
+    ceiling.connect(ctx.destination);
     const safety = ctx.createDynamicsCompressor();
     safety.threshold.value = SAFETY_DB;
     safety.knee.value = 0;
     safety.ratio.value = 20;
     safety.attack.value = 0.001;
     safety.release.value = 0.05;
-    safety.connect(ctx.destination);
+    safety.connect(ceiling);
     master = safety;
     masters.set(ctx, master);
   }
