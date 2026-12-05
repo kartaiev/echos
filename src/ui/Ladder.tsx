@@ -342,7 +342,8 @@ export function Ladder(props: LadderProps) {
 
   return (
     <div ref={strip} className={`ladder-strip ladder-strip--${layout}`}>
-      {!horizontal && <LadderWatermark />}
+      {/* Only where both margins are free: the keys stand on both sides of a vertical rail. */}
+      {!horizontal && !oneSide && <LadderWatermark />}
       <div
         ref={box}
         className={`ladder ladder--${layout}${oneSide ? " ladder--one-side" : ""}`}
