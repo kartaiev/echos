@@ -2927,3 +2927,137 @@ a {
     transition: none;
   }
 }
+
+/*
+ * The watermark around the vertical Ladder (LadderWatermark.tsx): scrolls in the corners, a rosette on each side, a
+ * ringed medallion behind the middle and a scrolled hairline above and below. One warm ink, kept faint, so it is
+ * felt rather than read; the keys sit on top of it and it takes no touches.
+ */
+:root {
+  --watermark: #8c6a43;
+  --watermark-figure: 0.15;
+  --watermark-medallion: 0.11;
+  --watermark-rule: 0.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --watermark: #cdb48b;
+    --watermark-figure: 0.08;
+    --watermark-medallion: 0.1;
+    --watermark-rule: 0.28;
+  }
+}
+
+:root[data-theme="dark"] {
+  --watermark: #cdb48b;
+  --watermark-figure: 0.08;
+  --watermark-medallion: 0.1;
+  --watermark-rule: 0.28;
+}
+
+.ladder-strip--vertical {
+  position: relative;
+}
+
+.watermark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--watermark);
+  overflow: hidden;
+}
+
+.watermark__medallion {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80%, 340px);
+  transform: translate(-50%, -50%);
+  opacity: var(--watermark-medallion);
+}
+
+.watermark__corner {
+  position: absolute;
+  width: clamp(52px, 17vw, 92px);
+  opacity: var(--watermark-figure);
+}
+
+.watermark__corner--tl {
+  top: 26px;
+  left: 0;
+}
+
+.watermark__corner--tr {
+  top: 26px;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.watermark__corner--bl {
+  bottom: 26px;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.watermark__corner--br {
+  bottom: 26px;
+  right: 0;
+  transform: scale(-1, -1);
+}
+
+.watermark__side {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  margin-top: -13px;
+  opacity: var(--watermark-figure);
+}
+
+.watermark__side--left {
+  left: 6px;
+}
+
+.watermark__side--right {
+  right: 6px;
+}
+
+.watermark__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: var(--watermark-rule);
+}
+
+.watermark__rule--top {
+  top: 4px;
+}
+
+.watermark__rule--bottom {
+  bottom: 4px;
+}
+
+.watermark__line {
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+}
+
+.watermark__scroll {
+  flex: none;
+  width: 18px;
+  height: 12px;
+}
+
+.watermark__scroll--end {
+  transform: scaleX(-1);
+}
+
+.watermark__knot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
