@@ -4,6 +4,7 @@ import type { Ladder as LadderModel, VoiceReading } from "../core/practice/Pract
 import { degreeLabel, t } from "../i18n/translations";
 import { placeKeys, type LadderSides } from "./ladderPlacement";
 import { fthoraGlyph, martyriaGlyphs } from "./martyriaGlyphs";
+import { LadderWatermark } from "./LadderWatermark";
 
 /** How long a Degree must be held to count as a long press instead of a tap; the hold ring in styles.css matches it. */
 const LONG_PRESS_MS = 500;
@@ -341,6 +342,7 @@ export function Ladder(props: LadderProps) {
 
   return (
     <div ref={strip} className={`ladder-strip ladder-strip--${layout}`}>
+      {!horizontal && <LadderWatermark />}
       <div
         ref={box}
         className={`ladder ladder--${layout}${oneSide ? " ladder--one-side" : ""}`}

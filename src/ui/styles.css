@@ -2927,3 +2927,81 @@ a {
     transition: none;
   }
 }
+
+/*
+ * The watermark around the vertical Ladder (LadderWatermark.tsx): small scrolls in the corners of the screen and a
+ * rosette on each side, in the gutters beside the keys. One warm ink, kept faint, so it is felt rather than read.
+ */
+:root {
+  --watermark: #8c6a43;
+  --watermark-figure: 0.2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --watermark: #cdb48b;
+    --watermark-figure: 0.11;
+  }
+}
+
+:root[data-theme="dark"] {
+  --watermark: #cdb48b;
+  --watermark-figure: 0.11;
+}
+
+.ladder-strip--vertical {
+  position: relative;
+}
+
+/* Out to the screen's edges, so the figures sit in the gutters and not under the keys. */
+.watermark {
+  position: absolute;
+  inset: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  pointer-events: none;
+  color: var(--watermark);
+  opacity: var(--watermark-figure);
+  overflow: hidden;
+}
+
+.watermark__corner {
+  position: absolute;
+  width: 40px;
+}
+
+.watermark__corner--tl {
+  top: 4px;
+  left: 4px;
+}
+
+.watermark__corner--tr {
+  top: 4px;
+  right: 4px;
+  transform: scaleX(-1);
+}
+
+.watermark__corner--bl {
+  bottom: 4px;
+  left: 4px;
+  transform: scaleY(-1);
+}
+
+.watermark__corner--br {
+  bottom: 4px;
+  right: 4px;
+  transform: scale(-1, -1);
+}
+
+.watermark__side {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  margin-top: -11px;
+}
+
+.watermark__side--left {
+  left: 8px;
+}
+
+.watermark__side--right {
+  right: 8px;
+}
