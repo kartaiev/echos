@@ -2929,9 +2929,9 @@ a {
 }
 
 /*
- * The watermark in the margins beside the vertical Ladder (LadderWatermark.tsx): a vine on each side, the Ladder's
- * whole height. One warm ink, kept faint, so it is felt rather than read. The margins are the gutters between the
- * screen's edge and the keys, which no key reaches in any Mode; the vine is as wide as they allow.
+ * The watermark around the vertical Ladder (LadderWatermark.tsx): an acanthus scroll in each corner and a rosette on
+ * each side, in the gutters between the screen's edge and the keys. One warm ink, kept faint, so it is felt rather
+ * than read.
  */
 :root {
   --watermark: #8c6a43;
@@ -2955,11 +2955,16 @@ a {
 }
 
 /*
- * Out to the screen's edges, so the margins are the gutters beside the keys. A key's outer edge stands 22px + 120px
- * from the middle of the screen, so a gutter is 50vw - 142px wide; the vine keeps 8px clear of the keys.
+ * Out to the screen's edges, so the figures stand in the gutters beside the keys. A key's outer edge stands
+ * 22px + 120px from the middle of the screen, so a gutter is 50vw - 142px wide.
+ *
+ * A scroll stands 2px in from the edge. Only its thin top arm runs on over the space above the first key, where no
+ * key stands; its curled hook below the arm comes nearest the keys, and at this width it stays 4px clear of them
+ * (measured at 360, 390 and 430px in every Mode).
  */
 .watermark {
-  --margin-width: clamp(26px, 50vw - 150px, 54px);
+  --scroll-width: clamp(28px, 46vw - 126px, 84px);
+  --rosette-width: clamp(24px, 50vw - 150px, 54px);
   position: absolute;
   inset: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
   pointer-events: none;
@@ -2967,48 +2972,47 @@ a {
   opacity: var(--watermark-ink);
 }
 
-.watermark__margin {
+.watermark__corner {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--margin-width);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  width: var(--scroll-width);
+  height: auto;
 }
 
-.watermark__margin--left {
-  left: 3px;
+.watermark__corner--tl {
+  top: 2px;
+  left: 2px;
 }
 
-/* The right margin is the left one seen in a mirror, so both scrolls curl out toward the edges. */
-.watermark__margin--right {
-  right: 3px;
+.watermark__corner--tr {
+  top: 2px;
+  right: 2px;
   transform: scaleX(-1);
 }
 
-.watermark__end {
-  flex: none;
-  width: 100%;
-  height: auto;
-}
-
-.watermark__end--bottom {
+.watermark__corner--bl {
+  bottom: 2px;
+  left: 2px;
   transform: scaleY(-1);
 }
 
-.watermark__vine {
-  flex: 1;
-  width: 100%;
-  background: currentColor;
-  -webkit-mask-size: 100% auto;
-  mask-size: 100% auto;
-  -webkit-mask-repeat: round;
-  mask-repeat: round;
+.watermark__corner--br {
+  bottom: 2px;
+  right: 2px;
+  transform: scale(-1, -1);
 }
 
 .watermark__rosette {
-  flex: none;
-  width: 100%;
+  position: absolute;
+  top: 50%;
+  width: var(--rosette-width);
   height: auto;
+  transform: translateY(-50%);
+}
+
+.watermark__rosette--left {
+  left: 3px;
+}
+
+.watermark__rosette--right {
+  right: 3px;
 }
