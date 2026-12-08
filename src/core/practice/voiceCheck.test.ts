@@ -42,7 +42,7 @@ describe("Voice Check", () => {
   it("follows an Attraction switched on", () => {
     const session = setup();
     session.setModeVariant({ mode: "first", melos: "heirmologic" });
-    const zo = session.ladder().attractions.find((a) => a.degree === "Zo" && a.moria < 0)!;
+    const zo = session.ladder().attractions.find((a) => a.id === "zo-lowered")!;
     session.toggleAttraction(zo.id);
 
     // Zo lowered by 4 moria: 60 above Ni.

@@ -143,7 +143,7 @@ const signatureCards: SignatureCard[] = MODAL_SIGNATURES.value.map((signature) =
 /** Zo above Ke in the Diatonic, read off the Tuning System, and the Zo lowered by its Attraction. */
 const DIATONIC = PMC_1881.genera.diatonic.value;
 const NATURAL_ZO_ABOVE_KE = DIATONIC.intervals[DEGREE_NAMES.indexOf("Ke") - DEGREE_NAMES.indexOf(DIATONIC.from)]!;
-const ZO_LOWERED_BY = PMC_1881.attractions.find(({ value }) => value.id === "zo-lowered")!.value.moria;
+const ZO_LOWERED_BY = PMC_1881.attractions.find(({ value }) => value.id === "zo-lowered")!.value.sizes[0]!;
 
 /** The Genus a rule's Melody Paths are drawn in: that of its Modes, or the Diatonic. */
 function genusOf(where: AttractionScope): GenusId {

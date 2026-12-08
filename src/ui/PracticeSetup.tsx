@@ -31,6 +31,9 @@ interface PracticeSetupProps {
  */
 /** An Attraction as its toggle names it: the Degree and which way it moves. */
 const attractionLabel = ({ id }: AttractionState) => t(`attraction.${id}`);
+/** Each tap steps to the next size the source gives, then off. */
+const attractionSize = ({ sizes, moria }: AttractionState) =>
+  t("attractions.moria", { n: (moria === null ? sizes : [moria]).map(Math.abs).join(" · ") });
 
 export function PracticeSetup(props: PracticeSetupProps) {
   const { modeVariant, ladder, pitch } = props;
@@ -102,11 +105,12 @@ export function PracticeSetup(props: PracticeSetupProps) {
                   key={a.id}
                   type="button"
                   className="setup__toggle setup__toggle--attraction"
-                  aria-pressed={a.active}
+                  aria-pressed={a.moria !== null}
                   onClick={() => props.onToggleAttraction(a.id)}
                 >
                   <span className="setup__toggle-name">{attractionLabel(a)}</span>
-                  <span className="setup__toggle-size">{t("attractions.moria", { n: Math.abs(a.moria) })}</span>
+                  {/* Off, it shows every size it steps through; on, the one sounding. */}
+                  <span className="setup__toggle-size">{attractionSize(a)}</span>
                 </button>
               ))}
             </div>

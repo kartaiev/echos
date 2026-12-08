@@ -1,5 +1,7 @@
 # Assumed sizes for the Attractions the courses leave unsized
 
+**Partly superseded by ADR-0024:** Boyer gives sizes for Vou raised and Pa raised; only Vou lowered keeps its assumed 2 moria.
+
 ADR-0008 kept off the Ladder every Attraction without a sourced size. The student asked to hear them anyway, and to settle the sizes with a teacher later. So the Ladder now also offers, as manual toggles:
 
 - in the Diatonic: Vou lowered (towards Pa, 1st and Plagal 1st Modes), Vou raised (towards Ga, 1st Mode), Pa raised (towards Vou, 4th and Plagal 4th Modes);
