@@ -513,6 +513,28 @@ describe("Practice Session: Intonations", () => {
         expect(intonation?.steps.at(-1)?.degree, `${mode} ${melos}`).toEqual(base);
       }
   });
+
+  // Boyer's 4th Mode Sticheraric Intonation goes down to the low Di, below the Ladder's lowest key (low Ke).
+  it("sings every Intonation, even one that goes below the Ladder", () => {
+    const { audio, session } = setup();
+
+    for (const mode of MODE_IDS)
+      for (const melos of MELOS_IDS) {
+        const played = session.playIntonation({ mode, melos });
+        const steps = session.describeModeVariant({ mode, melos }).intonation!.steps;
+        expect(played, `${mode} ${melos}`).not.toBeNull();
+        expect(audio.sounds.slice(-steps.length).every((s) => s.frequency > 0), `${mode} ${melos}`).toBe(true);
+      }
+  });
+
+  it("sings the 4th Mode's low Di a fifth below Pa", () => {
+    const { audio, session } = setup();
+
+    session.playIntonation({ mode: "fourth", melos: "sticheraric" });
+
+    const [pa, , , , lowDi] = audio.sounds.map((s) => s.frequency);
+    expect(pa! / lowDi!).toBeCloseTo(1.5, 1);
+  });
 });
 
 // A Chronos lasts 60000 / (chronoi per minute) ms: 80 chronoi a minute is 750 ms, 120 is 500 ms.

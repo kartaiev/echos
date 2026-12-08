@@ -517,7 +517,15 @@ export function createPracticeSession({
     playIntonation(key: ModeVariantKey): PlayedIntonation | null {
       const variant = variantOf(key);
       if (!variant.intonation) return null;
-      const variantScale = buildScaleIn(variant.genus);
+      // Built over the Intonation's own range: one may go below the Ladder (Boyer's 4th Mode reaches the low Di).
+      const indices = variant.intonation.steps.map(({ degree }) => degreeIndex(degree));
+      const variantScale = buildScale({
+        tuningSystem,
+        genus: variant.genus,
+        referencePitchHz: niFrequency(settings),
+        lowest: positionAt(Math.min(LOWEST_INDEX, ...indices)),
+        highest: positionAt(Math.max(HIGHEST_INDEX, ...indices)),
+      });
       const durationMs = singPhrase(
         "intonation",
         variant.intonation.steps.map(({ degree, chronoi }) => ({
