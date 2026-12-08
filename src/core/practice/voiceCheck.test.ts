@@ -43,7 +43,7 @@ describe("Voice Check", () => {
     const session = setup();
     session.setModeVariant({ mode: "first", melos: "heirmologic" });
     const zo = session.ladder().attractions.find((a) => a.id === "zo-lowered")!;
-    session.toggleAttraction(zo.id);
+    session.setAttraction(zo.id, -4);
 
     // Zo lowered by 4 moria: 60 above Ni.
     expect(session.readVoice(at(60))).toMatchObject({ degreeId: "Zo" });

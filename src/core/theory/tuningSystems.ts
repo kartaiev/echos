@@ -111,14 +111,11 @@ const boyer = (pages: string, what: string) => `${BOYER}, p. ${pages} (${what})`
 const H = (mode: ModeId): ModeVariantKey => ({ mode, melos: "heirmologic" });
 const S = (mode: ModeId): ModeVariantKey => ({ mode, melos: "sticheraric" });
 const both = (mode: ModeId): ModeVariantKey[] => [H(mode), S(mode)];
-/** Every Mode Variant in the Diatonic. */
-const DIATONIC_MODES: ModeVariantKey[] = [
-  ...both("first"),
-  ...both("fourth"),
-  ...both("plagal-first"),
-  S("grave"),
-  ...both("plagal-fourth"),
-];
+/**
+ * The Diatonic Mode Variants Zo' falls in. Not the Grave Mode on the low Zo: Zo is its Base, and lowered it would
+ * meet a raised Ke.
+ */
+const DIATONIC_MODES: ModeVariantKey[] = [...both("first"), ...both("fourth"), ...both("plagal-first"), ...both("plagal-fourth")];
 
 /** An Attraction as a source gives it; a second source, if any, names the move without a size. */
 function attraction(

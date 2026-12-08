@@ -893,7 +893,7 @@ describe("Practice Session: Attractions", () => {
     [{ mode: "first", melos: "sticheraric" }, ["vou-lowered", "vou-raised", "ga-raised", "di-lowered", "zo-lowered"]],
     [{ mode: "plagal-first", melos: "heirmologic" }, ["vou-lowered", "zo-lowered"]],
     [{ mode: "plagal-first", melos: "sticheraric" }, ["vou-lowered", "ga-raised", "zo-lowered"]],
-    [{ mode: "grave", melos: "sticheraric" }, ["di-lowered", "ke-raised", "zo-lowered"]],
+    [{ mode: "grave", melos: "sticheraric" }, ["di-lowered", "ke-raised"]],
     [{ mode: "third", melos: "heirmologic" }, ["pa-raised", "vou-raised", "di-raised"]],
     [{ mode: "grave", melos: "heirmologic" }, ["pa-raised", "vou-raised", "di-raised"]],
     [{ mode: "second", melos: "sticheraric" }, ["pa-raised", "ga-raised", "ke-raised", "zo-raised"]],
@@ -922,28 +922,35 @@ describe("Practice Session: Attractions", () => {
   });
 
   // Pa is 12 moria above Ni in the Diatonic.
-  it("steps an Attraction through its sizes, smallest first, then off", () => {
+  it("sets an Attraction to any size its source gives, or off", () => {
     const { session } = setup();
     session.setModeVariant({ mode: "fourth", melos: "heirmologic" });
 
-    const steps = [1, 2, 3, 4].map(() => {
-      session.toggleAttraction("pa-raised");
+    const steps = [4, 2, 6, null].map((size) => {
+      session.setAttraction("pa-raised", size);
       return [moriaOf(session, ["Pa"])[0], session.ladder().degrees.find((d) => d.id === "Pa")!.attraction];
     });
 
     expect(steps).toEqual([
-      [14, 2],
       [16, 4],
+      [14, 2],
       [18, 6],
       [12, null],
     ]);
+  });
+
+  it("refuses a size the source does not give for the chosen Mode Variant", () => {
+    const { session } = setup();
+    session.setModeVariant({ mode: "plagal-fourth", melos: "heirmologic" });
+
+    expect(() => session.setAttraction("pa-raised", 6)).toThrow(/size 6/);
   });
 
   it("keeps the 2 moria the courses leave unsaid for Vou lowered, marked as assumed (ADR-0016)", () => {
     const { session } = setup();
     session.setModeVariant({ mode: "first", melos: "heirmologic" });
 
-    session.toggleAttraction("vou-lowered");
+    session.setAttraction("vou-lowered", -2);
 
     expect(session.ladder().attractions.find((a) => a.id === "vou-lowered")).toMatchObject({ sizes: [-2], moria: -2, assumed: true });
     expect(moriaOf(session, ["Vou"])).toEqual([20]);
@@ -953,8 +960,8 @@ describe("Practice Session: Attractions", () => {
     const { session } = setup();
     session.setModeVariant({ mode: "first", melos: "sticheraric" });
 
-    session.toggleAttraction("vou-lowered");
-    session.toggleAttraction("vou-raised");
+    session.setAttraction("vou-lowered", -2);
+    session.setAttraction("vou-raised", 2);
 
     expect(on(session)).toEqual([["vou-raised", 2]]);
     expect(moriaOf(session, ["Vou"])).toEqual([24]);
@@ -963,8 +970,8 @@ describe("Practice Session: Attractions", () => {
   it("keeps Attractions on different Degrees on together", () => {
     const { session } = setup();
 
-    session.toggleAttraction("zo-lowered");
-    session.toggleAttraction("vou-lowered");
+    session.setAttraction("zo-lowered", -4);
+    session.setAttraction("vou-lowered", -2);
 
     expect(moriaOf(session, ["Vou", "Zo"])).toEqual([20, 60]);
   });
@@ -974,7 +981,7 @@ describe("Practice Session: Attractions", () => {
     const { session } = setup();
     session.setModeVariant({ mode: "third", melos: "sticheraric" });
 
-    session.toggleAttraction("vou-raised");
+    session.setAttraction("vou-raised", 2);
 
     expect(session.ladder().attractions.find((a) => a.id === "vou-raised")).toMatchObject({ sizes: [2], moria: 2, assumed: false, octave: 0 });
     expect(moriaOf(session, ["Vou", "Ga"])).toEqual([26, 30]);
@@ -991,10 +998,8 @@ describe("Practice Session: Attractions", () => {
       return degrees[i]!.moriaToNext;
     };
 
-    session.toggleAttraction("ni-raised");
-    session.toggleAttraction("ni-raised");
-    session.toggleAttraction("ni-raised");
-    session.toggleAttraction("ga-lowered");
+    session.setAttraction("ni-raised", 6);
+    session.setAttraction("ga-lowered", -2);
 
     expect([intervalBelow("Ni"), intervalBelow("Ga")]).toEqual([6, 6]);
     expect(session.ladder().degrees.filter((d) => d.attraction !== null).map((d) => [d.id, d.attraction])).toEqual([
@@ -1006,9 +1011,9 @@ describe("Practice Session: Attractions", () => {
   it("with Zo lowered, playing Zo requests the altered frequency; switching it off restores the regular one", () => {
     const { audio, session } = setup();
 
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", -4);
     session.playDegree("Zo");
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", null);
     session.playDegree("Zo");
 
     expect(audio.sounds.map((s) => s.frequency)).toEqual([expect.closeTo(233.08, 2), expect.closeTo(242.23, 2)]);
@@ -1017,7 +1022,7 @@ describe("Practice Session: Attractions", () => {
   it("marks the lowered Degrees and moves them on the ladder: Ke to Zo becomes 6 moria, Zo to Ni' 12", () => {
     const { session } = setup();
 
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", -4);
     const ladder = session.ladder();
     const zo = ladder.degrees.find((d) => d.id === "Zo")!;
     const ke = ladder.degrees.find((d) => d.id === "Ke")!;
@@ -1035,7 +1040,7 @@ describe("Practice Session: Attractions", () => {
     const { audio, session } = setup();
 
     session.setIson("Zo");
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", -4);
 
     expect(audio.sounds.map((s) => [s.frequency, s.stopped])).toEqual([
       [expect.closeTo(242.23, 2), true],
@@ -1050,7 +1055,7 @@ describe("Practice Session: Attractions", () => {
   ])("resets the Attractions on %s", (_, change) => {
     const { audio, session } = setup();
 
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", -4);
     change(session);
     session.playDegree("Zo");
 
@@ -1063,7 +1068,7 @@ describe("Practice Session: Attractions", () => {
 
     session.setModeVariant({ mode: "plagal-fourth", melos: "heirmologic" });
 
-    expect(() => session.toggleAttraction("vou-lowered")).toThrow(/vou-lowered/);
+    expect(() => session.setAttraction("vou-lowered", -2)).toThrow(/vou-lowered/);
   });
 });
 
@@ -1352,7 +1357,7 @@ describe("Practice Session: Fthora on a Degree", () => {
 
   it("applies an Attraction only in its own Genus", () => {
     const { session } = setup();
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", -4);
 
     session.placeFthora("Di", "hard-chromatic-di");
 
@@ -1596,7 +1601,7 @@ describe("Practice Session: a Fthora of another Degree", () => {
     const { session } = setup();
     session.placeFthora("Pa", "diatonic-ke");
 
-    session.toggleAttraction("zo-lowered");
+    session.setAttraction("zo-lowered", -4);
 
     const lowered = session.ladder().degrees.filter((d) => d.attraction !== null);
     expect(lowered.map((d) => [d.id, d.moria])).toEqual([

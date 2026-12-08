@@ -612,19 +612,18 @@ export function createPracticeSession({
       rebuildScale();
     },
     /**
-     * Step an offered Attraction on through its sizes, smallest first, then off; a sounding Ison on that Degree
-     * moves with it. A Degree moves one way at a time, so switching one on switches off any other on the same Degree.
+     * Switch an offered Attraction on at one of the sizes its source gives, or off with null; a sounding Ison on that
+     * Degree moves with it. A Degree moves one way at a time, so switching one on switches off any other on it.
      */
-    toggleAttraction(id: AttractionId) {
+    setAttraction(id: AttractionId, moria: number | null) {
       const offered = offeredIn(sounding);
       const attraction = offered.find((a) => a.id === id);
       if (!attraction) throw new Error(`No Attraction ${id} in ${sounding}`);
-      const current = sizeOf(attraction);
-      const next = attraction.sizes[current === null ? 0 : attraction.sizes.indexOf(current) + 1];
-      if (next === undefined) activeAttractions.delete(id);
+      if (moria === null) activeAttractions.delete(id);
       else {
+        if (!attraction.sizes.includes(moria)) throw new Error(`No size ${moria} for Attraction ${id}`);
         for (const other of offered) if (other.degree === attraction.degree && other.id !== id) activeAttractions.delete(other.id);
-        activeAttractions.set(id, next);
+        activeAttractions.set(id, moria);
       }
       rebuildScale();
     },

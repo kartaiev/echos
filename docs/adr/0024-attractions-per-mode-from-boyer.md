@@ -6,7 +6,7 @@ John Michael Boyer, "Byzantine Chant: The Received Tradition. A Lesson Book", Ch
 
 **For each Mode Variant.** An Attraction is stored with the Mode Variants its source names it in, and with the sizes given there. With a Mode Variant chosen, the Ladder offers only its Attractions. With no Mode Variant, or under a Fthora into another Genus, it offers every Attraction of the sounding Genus, with all its sizes together.
 
-**Each size, one tap at a time.** A toggle steps through the sizes, smallest first, then off: Pa raised in the 4th Mode Legetos is 2, 4, 6, then off. Off, the toggle shows every size; on, the one sounding.
+**A button for each size.** Each Attraction shows its move and a button for every size its source gives: Pa raised in the 4th Mode Legetos has 2, 4 and 6. A size switches it on, the same size again switches it off. We first stepped through the sizes with repeated taps on one toggle, but a student could not tell that a second tap gives another size.
 
 | Mode Variant | Attractions (moria) | Boyer, page |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ John Michael Boyer, "Byzantine Chant: The Received Tradition. A Lesson Book", Ch
 | Plagal 2nd Heirmologic (on Di) | Pa raised 4, 6, 8; Ga raised 2, 4, 6; Ke raised 2, 4 | 465 |
 | 2nd Heirmologic, Plagal 2nd Sticheraric (on Pa) | Ni raised 2, 4, 6; Ga lowered 2 | 437, 452 |
 
-The Trisagion Attractions stay as they were: Zo lowered by 4 in every Diatonic Mode Variant, and Vou lowered with its assumed 2 moria in the 1st and Plagal 1st Modes, which Boyer does not give.
+The Trisagion Attractions stay as they were: Zo lowered by 4 in every Diatonic Mode Variant but the Grave Mode on the low Zo (Zo is its Base, and lowered it met a raised Ke), and Vou lowered with its assumed 2 moria in the 1st and Plagal 1st Modes, which Boyer does not give.
 
 How we read Boyer:
 - **His hard Diatonic is our Enharmonic.** He builds the 3rd and Grave Modes on the soft Diatonic with Vou raised 2 and Zo' flat; our Enharmonic already has both. So his Vou raised 4 is our 2, and his other sizes stay as they are.
