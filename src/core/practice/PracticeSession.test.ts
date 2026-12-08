@@ -493,11 +493,25 @@ describe("Practice Session: Intonations", () => {
     ]);
   });
 
-  it("plays nothing for a Mode Variant whose source gives no Intonation", () => {
+  // Boyer's medium-texture 3rd Mode Intonation is the quick one with doubled note values: Ni, Ga, Ga for 2, 2 and 3
+  // chronoi.
+  it("sings a Sticheraric Intonation from Boyer: the 3rd Mode with doubled note values", () => {
     const { audio, session } = setup();
 
-    expect(session.playIntonation({ mode: "second", melos: "sticheraric" })).toBeNull();
-    expect(audio.sounds).toEqual([]);
+    const played = session.playIntonation({ mode: "third", melos: "sticheraric" });
+
+    expect(played).toEqual({ text: "Na-na", greekText: "Να-νά", durationMs: 4200 });
+    expect(audio.sounds.map((s) => s.startMs)).toEqual([0, 1200, 2400]);
+  });
+
+  it("has an Intonation for every Mode Variant, ending on its Base", () => {
+    const { session } = setup();
+
+    for (const mode of MODE_IDS)
+      for (const melos of MELOS_IDS) {
+        const { base, intonation } = session.describeModeVariant({ mode, melos });
+        expect(intonation?.steps.at(-1)?.degree, `${mode} ${melos}`).toEqual(base);
+      }
   });
 });
 

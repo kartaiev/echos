@@ -61,15 +61,18 @@ const TRISAGION_201 = "Trisagion School of Byzantine Music, Octoëchos 201: 1st 
 const TRISAGION_201_CADENCES = `${TRISAGION_201}, "Melodic Formulas/Cadences"`;
 const MELLING =
   'David J. Melling, "Reading Psalmodia: An introduction to modern Byzantine Notation" (2000), §9 Tones, Modes & Scales';
+const BOYER = 'John Michael Boyer, "Byzantine Chant: The Received Tradition. A Lesson Book", Chapters 3-5, Ἀπήχημα';
+/** A Sticheraric variant from Melling with its Intonation from Boyer's medium-texture (sticheraric) form, at a page. */
+const MELLING_WITH_BOYER = (page: number) => `${MELLING}; Intonation: ${BOYER}, p. ${page}`;
 
 /** A Degree in the middle octave (Ni to Zo), or in the octave below with octave -1. */
 const degree = (name: DegreeName, octave = 0): DegreePosition => ({ name, octave });
 
-/** An Intonation from [Degree, chronoi] pairs, all in the middle octave. */
-const sungAs = (text: string, greekText: string, steps: [DegreeName, number][]): Intonation => ({
+/** An Intonation from [Degree, chronoi] pairs in the middle octave, or [Degree, chronoi, -1] in the octave below. */
+const sungAs = (text: string, greekText: string, steps: [DegreeName, number, number?][]): Intonation => ({
   text,
   greekText,
-  steps: steps.map(([name, chronoi]) => ({ degree: degree(name), chronoi })),
+  steps: steps.map(([name, chronoi, octave]) => ({ degree: degree(name, octave), chronoi })),
 });
 
 function sourcedVariant(
@@ -85,7 +88,9 @@ function sourcedVariant(
 /**
  * Mode Variants per Mode and Melos. Heirmologic follows the Trisagion chart: its "Structural Notes" are our
  * Dominant Degrees, and its Intonations are drawn as boxes whose width gives the length (half, one, one and a
- * half or two chronoi). Sticheraric follows Melling (ADR-0004), who gives no Intonations. See ADR-0005.
+ * half or two chronoi). Sticheraric follows Melling (ADR-0004), who gives no Intonations; its Intonations come from
+ * the medium-texture (sticheraric) forms in Boyer's lesson book, read from the neumes with the ornaments left out
+ * (ADR-0023). See ADR-0005.
  */
 export const MODE_VARIANTS: Record<ModeId, Record<MelosId, SourcedValue<ModeVariant>>> = {
   first: {
@@ -103,43 +108,57 @@ export const MODE_VARIANTS: Record<ModeId, Record<MelosId, SourcedValue<ModeVari
   second: {
     heirmologic: sourcedVariant(TRISAGION_101, "hard-chromatic", degree("Pa"), [degree("Pa"), degree("Di")],
       sungAs("Neh-ah-nes", "Νε-α-νές", [["Ga", 1], ["Di", 1], ["Ga", 1], ["Vou", 1], ["Pa", 2]])),
-    sticheraric: sourcedVariant(MELLING, "soft-chromatic", degree("Di"), [degree("Ni"), degree("Vou"), degree("Di")]),
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(423), "soft-chromatic", degree("Di"), [degree("Ni"), degree("Vou"), degree("Di")],
+      sungAs("Neh-ah-nes", "Νε-α-νές", [["Vou", 2], ["Ga", 0.5], ["Di", 0.5], ["Ga", 1], ["Di", 0.5], ["Ke", 0.5], ["Di", 3]])),
   },
   third: {
     heirmologic: sourcedVariant(TRISAGION_101, "enharmonic", degree("Ga"), [degree("Pa"), degree("Ga"), degree("Ke")],
       sungAs("Na-na", "Να-νά", [["Ni", 1], ["Ga", 1], ["Ga", 2]])),
-    sticheraric: sourcedVariant(MELLING, "enharmonic", degree("Ga"), [degree("Pa"), degree("Ga"), degree("Ke")]),
+    // Boyer: the same Intonation as the quick one, with doubled note values.
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(338), "enharmonic", degree("Ga"), [degree("Pa"), degree("Ga"), degree("Ke")],
+      sungAs("Na-na", "Να-νά", [["Ni", 2], ["Ga", 2], ["Ga", 3]])),
   },
   fourth: {
     heirmologic: sourcedVariant(TRISAGION_101, "diatonic", degree("Vou"), [degree("Pa"), degree("Vou"), degree("Di")],
       sungAs("Leh-geh-tos", "Λέ-γε-τος", [["Di", 1], ["Ga", 1], ["Vou", 2]])),
     // Slow Sticheric.
-    sticheraric: sourcedVariant(MELLING, "diatonic", degree("Pa"), [degree("Pa"), degree("Vou"), degree("Di")]),
+    // Boyer's Agia ending on Pa: down the fifth to the low Di and back up to Pa.
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(272), "diatonic", degree("Pa"), [degree("Pa"), degree("Vou"), degree("Di")],
+      sungAs("Ah-yee-ah", "Ά-γι-α", [
+        ["Pa", 1], ["Ni", 1], ["Zo", 1, -1], ["Ke", 1, -1], ["Di", 2, -1], ["Ke", 0.5, -1], ["Zo", 0.5, -1], ["Ni", 1], ["Pa", 2],
+      ])),
   },
   "plagal-first": {
     heirmologic: sourcedVariant(TRISAGION_101, "diatonic", degree("Pa"), [degree("Pa"), degree("Ga")],
       sungAs("Ah-neh-ah-nes", "Α-νέ-α-νες", [["Pa", 1], ["Ga", 1], ["Vou", 1], ["Pa", 1]])),
     // Slow styles: Melling gives "Pa or Ke"; the first is taken.
-    sticheraric: sourcedVariant(MELLING, "diatonic", degree("Pa"), [degree("Pa"), degree("Di"), degree("Ke")]),
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(298), "diatonic", degree("Pa"), [degree("Pa"), degree("Di"), degree("Ke")],
+      sungAs("Ah-neh-ah-nes", "Α-νέ-α-νες", [["Ni", 1], ["Ga", 2], ["Vou", 1.5], ["Pa", 0.5], ["Pa", 2]])),
   },
   "plagal-second": {
     // Trisagion's Structural Note Zo' is the Zo above Ke.
     heirmologic: sourcedVariant(TRISAGION_101, "soft-chromatic", degree("Di"), [degree("Vou"), degree("Di"), degree("Zo")],
       sungAs("Neh-heh-ah-nes", "Νε-χέ-α-νες", [["Vou", 1], ["Di", 1.5], ["Ga", 1], ["Vou", 1.5], ["Ga", 0.5], ["Di", 2]])),
     // Slow Sticheric and Ornate.
-    sticheraric: sourcedVariant(MELLING, "hard-chromatic", degree("Pa"), [degree("Pa"), degree("Di"), degree("Ke")]),
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(438), "hard-chromatic", degree("Pa"), [degree("Pa"), degree("Di"), degree("Ke")],
+      sungAs("Neh-heh-ah-nes", "Νε-χέ-α-νες", [["Pa", 1], ["Vou", 1], ["Ga", 1], ["Di", 1], ["Ga", 1], ["Vou", 1], ["Pa", 3]])),
   },
   grave: {
     heirmologic: sourcedVariant(TRISAGION_101, "enharmonic", degree("Ga"), [degree("Pa"), degree("Ga"), degree("Di")],
       sungAs("Ah-nes", "Ά-νες", [["Ga", 1.5], ["Vou", 0.5], ["Ga", 2]])),
     // Diatonic modes on the low Zo (Melling's "Zo"); his lowered upper Zo is left to Attractions.
-    sticheraric: sourcedVariant(MELLING, "diatonic", degree("Zo", -1), [degree("Pa"), degree("Ga"), degree("Di"), degree("Zo")]),
+    // Boyer: the monosyllable "Nes", the most common Intonation of the Diatonic Grave Mode on Zo.
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(385), "diatonic", degree("Zo", -1), [degree("Pa"), degree("Ga"), degree("Di"), degree("Zo")],
+      sungAs("Nes", "Νες", [["Ni", 1.5], ["Pa", 0.5], ["Pa", 1.5], ["Ni", 0.5], ["Ni", 0.5], ["Zo", 2.5, -1]])),
   },
   "plagal-fourth": {
     heirmologic: sourcedVariant(TRISAGION_101, "diatonic", degree("Ni"), [degree("Ni"), degree("Vou"), degree("Di")],
       sungAs("Neh-ah-yee-eh", "Νε-ά-γι-ε", [["Ni", 1], ["Pa", 1], ["Vou", 1], ["Ni", 1], ["Ni", 2]])),
     // Melling gives an Octave-System mode on Ni and a Tetrachordal one on Ga for all styles; Ni is taken.
-    sticheraric: sourcedVariant(MELLING, "diatonic", degree("Ni"), [degree("Ni"), degree("Vou"), degree("Di")]),
+    sticheraric: sourcedVariant(MELLING_WITH_BOYER(211), "diatonic", degree("Ni"), [degree("Ni"), degree("Vou"), degree("Di")],
+      sungAs("Neh-ah-yee-eh", "Νε-ά-γι-ε", [
+        ["Ni", 1], ["Pa", 1], ["Vou", 1], ["Ga", 0.5], ["Vou", 0.5], ["Vou", 1.5], ["Pa", 0.5], ["Ni", 0.5], ["Pa", 0.5], ["Ni", 1], ["Ni", 3],
+      ])),
   },
 };
 
