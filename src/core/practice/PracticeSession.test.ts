@@ -493,11 +493,47 @@ describe("Practice Session: Intonations", () => {
     ]);
   });
 
-  it("plays nothing for a Mode Variant whose source gives no Intonation", () => {
+  // Boyer's medium-texture 3rd Mode Intonation is the quick one with doubled note values: Ni, Ga, Ga for 2, 2 and 3
+  // chronoi.
+  it("sings a Sticheraric Intonation from Boyer: the 3rd Mode with doubled note values", () => {
     const { audio, session } = setup();
 
-    expect(session.playIntonation({ mode: "second", melos: "sticheraric" })).toBeNull();
-    expect(audio.sounds).toEqual([]);
+    const played = session.playIntonation({ mode: "third", melos: "sticheraric" });
+
+    expect(played).toEqual({ text: "Na-na", greekText: "Να-νά", durationMs: 4200 });
+    expect(audio.sounds.map((s) => s.startMs)).toEqual([0, 1200, 2400]);
+  });
+
+  it("has an Intonation for every Mode Variant, ending on its Base", () => {
+    const { session } = setup();
+
+    for (const mode of MODE_IDS)
+      for (const melos of MELOS_IDS) {
+        const { base, intonation } = session.describeModeVariant({ mode, melos });
+        expect(intonation?.steps.at(-1)?.degree, `${mode} ${melos}`).toEqual(base);
+      }
+  });
+
+  // Boyer's 4th Mode Sticheraric Intonation goes down to the low Di, below the Ladder's lowest key (low Ke).
+  it("sings every Intonation, even one that goes below the Ladder", () => {
+    const { audio, session } = setup();
+
+    for (const mode of MODE_IDS)
+      for (const melos of MELOS_IDS) {
+        const played = session.playIntonation({ mode, melos });
+        const steps = session.describeModeVariant({ mode, melos }).intonation!.steps;
+        expect(played, `${mode} ${melos}`).not.toBeNull();
+        expect(audio.sounds.slice(-steps.length).every((s) => s.frequency > 0), `${mode} ${melos}`).toBe(true);
+      }
+  });
+
+  it("sings the 4th Mode's low Di a fifth below Pa", () => {
+    const { audio, session } = setup();
+
+    session.playIntonation({ mode: "fourth", melos: "sticheraric" });
+
+    const [pa, , , , lowDi] = audio.sounds.map((s) => s.frequency);
+    expect(pa! / lowDi!).toBeCloseTo(1.5, 1);
   });
 });
 
