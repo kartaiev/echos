@@ -127,8 +127,9 @@ export const ATTRACTION_RULES = [
   rule("ajem-zo", "ajem", "Zo", "lowered", FTHORES_INTRO, ["Ke Zo* Ni'"]),
 
   // Boyer, Chapters 3-5 (ADR-0025): each situation with the sizes he gives for it. His hard Diatonic is our
-  // Enharmonic, which already raises Vou by his 2 moria, so his Vou raised 4 is our 2 there.
-  rule("boyer-plagal-fourth-zo-leads-to-ni", PLAGAL_FOURTH, "Zo", "raised", boyer("209"), ["Ni' Zo* Ni'|"], { moria: [2, 4] }),
+  // Enharmonic, which already raises Vou by his 2 moria, so his Vou raised 4 is our 2 there. Left out where a
+  // course answers the same situation otherwise: Vou of the 1st Mode resting on Ga (the courses: slightly raised,
+  // or natural going up), and Zo leading to Ni in the Plagal 4th (the courses: natural going up to Ni).
   rule("boyer-plagal-fourth-pa-passing", PLAGAL_FOURTH, "Pa", "raised", boyer("209"), ["Ni Pa* Vou Ga"], { moria: [2] }),
   rule("boyer-plagal-fourth-pa-neighbor", PLAGAL_FOURTH, "Pa", "raised", boyer("209"), ["Vou Pa* Vou"], { moria: [4] }),
   rule("boyer-ga-leads-to-di", GA_LEADS_TO_DI, "Ga", "raised", boyer("209-210, 226, 242-243"), ["Vou Ga* Di|"], { moria: [2, 4] }),
@@ -137,8 +138,6 @@ export const ATTRACTION_RULES = [
   rule("boyer-fourth-pa-from-above", FOURTH_LEGETOS, "Pa", "raised", boyer("225"), ["Ga Vou Pa* Vou|"], { moria: [4, 6] }),
   rule("boyer-fourth-ke-to-zo", FOURTH_LEGETOS, "Ke", "raised", boyer("227"), ["Di Ke* Zo|"], { moria: [2, 4] }),
   rule("boyer-fourth-ke-to-vou", FOURTH_LEGETOS, "Ke", "lowered", boyer("227"), ["Zo Ke* Di Ga Vou|"], { moria: [2] }),
-  rule("boyer-first-vou-ends-on-ga", { modes: ["first"], melos: "heirmologic" }, "Vou", "raised", boyer("243"), ["Pa Vou* Ga|"], { moria: [2] }),
-  rule("boyer-first-vou-leads-to-ga", { modes: ["first"], melos: "sticheraric" }, "Vou", "raised", boyer("255"), ["Ga Vou* Ga|"], { moria: [2, 4] }),
   rule("boyer-first-di-towards-ga", FIRST, "Di", "lowered", boyer("243, 256"), ["Ga Di* Ga|"], { moria: [2, 4, 6], disputed: true }),
   rule("boyer-plagal-first-ga-to-di", { modes: ["plagal-first"], melos: "sticheraric" }, "Ga", "raised", boyer("296"), ["Vou Ga* Di|"], { moria: [2, 4, 6] }),
   rule("boyer-third-vou-neighbor", THIRD, "Vou", "raised", boyer("335"), ["Ga Vou* Ga|"], { moria: [2] }),

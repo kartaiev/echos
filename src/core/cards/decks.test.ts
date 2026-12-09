@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { MELOS_IDS, MODE_VARIANTS } from "../theory/modeVariants";
+import { PMC_1881 } from "../theory/tuningSystems";
 import { DECKS, cardsOf } from "./decks";
 
 describe("Decks", () => {
@@ -124,8 +126,8 @@ describe("Decks", () => {
   it("has an Attraction Card for every rule from the courses and from Boyer, each with the Degree it moves and how", () => {
     const attractions = cardsOf("attractions");
 
-    expect(attractions).toHaveLength(54);
-    expect(attractions.filter((c) => c.id.startsWith("attraction:boyer-"))).toHaveLength(38);
+    expect(attractions).toHaveLength(51);
+    expect(attractions.filter((c) => c.id.startsWith("attraction:boyer-"))).toHaveLength(35);
     expect(attractions.find((c) => c.id === "attraction:first-vou-down-to-pa")).toMatchObject({
       kind: "attraction",
       where: { modes: ["first"] },
@@ -229,6 +231,23 @@ describe("Decks", () => {
       else if (card.turn !== "natural") expect(card.moria!.length).toBeGreaterThan(0);
       // A Zo Boyer sizes says how far it moves, not where it sits above Ke.
       if (card.moria) expect(card).not.toHaveProperty("aboveKe");
+    }
+  });
+
+  it("asks about Boyer's moves only as the Ladder offers them, in the same Mode Variants and sizes", () => {
+    for (const card of cardsOf("attractions")) {
+      if (card.kind !== "attraction" || !card.moria || typeof card.where === "string") continue;
+      const { modes, melos } = card.where;
+      for (const mode of modes) {
+        for (const m of melos ? [melos] : MELOS_IDS) {
+          const genus = MODE_VARIANTS[mode][m].value.genus;
+          const offered = PMC_1881.attractions
+            .map(({ value }) => value)
+            .filter((a) => a.genus === genus && a.id === `${card.degree.toLowerCase()}-${card.turn}` && a.modes.some((v) => v.mode === mode && v.melos === m))
+            .flatMap((a) => a.sizes.map(Math.abs));
+          expect({ rule: card.rule, mode, melos: m, sizes: card.moria.filter((n) => offered.includes(n)) }).toEqual({ rule: card.rule, mode, melos: m, sizes: card.moria });
+        }
+      }
     }
   });
 
