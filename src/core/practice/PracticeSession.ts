@@ -123,15 +123,21 @@ export interface FthoraState {
   shown: boolean;
 }
 
-/** An Attraction the student can switch on in the current Genus. */
+/**
+ * An Attraction the student can switch on: the chosen Mode Variant's, or with no Mode Variant (or under a Fthora
+ * of another Genus) every one of the sounding Genus, with all the sizes its Mode Variants give.
+ */
 export interface AttractionState {
   id: AttractionId;
-  /** The Degree it moves, in every octave. */
+  /** The Degree it moves: in `octave` only where given, else in every octave. */
   degree: DegreeName;
-  moria: number;
+  octave?: number;
+  /** The sizes in moria the source gives, smallest first; negative lowers. */
+  sizes: readonly number[];
+  /** The size it moves the Degree by now, or null while it is off. */
+  moria: number | null;
   /** The size is the project's assumption, not a source's (ADR-0016). */
   assumed: boolean;
-  active: boolean;
   source: string;
   reviewStatus: ReviewStatus;
 }
@@ -240,7 +246,8 @@ export function createPracticeSession({
   /** An Intonation or a Scale played as a sequence; starting another one stops it. */
   let phraseSounds: PlayingSound[] = [];
   let ison: { degreeId: string; frequency: number; sound: PlayingSound } | null = null;
-  let activeAttractions = new Set<AttractionId>();
+  /** The Attractions switched on, each with the size it moves its Degree by. */
+  let activeAttractions = new Map<AttractionId, number>();
   let tempo = metronome;
   let clicks: PlayingClickTrack | null = null;
   /** The Fthores on the Ladder, each placed on the Scale the ones before it made. */
@@ -252,10 +259,42 @@ export function createPracticeSession({
   const buildScaleIn = (g: GenusId) =>
     buildScale({ tuningSystem, genus: g, referencePitchHz: niFrequency(settings), lowest: LADDER_LOWEST, highest: LADDER_HIGHEST });
   const attractionsIn = (g: GenusId) => tuningSystem.attractions.filter((a) => a.value.genus === g);
+  /**
+   * The Attractions offered in a Genus: the chosen Mode Variant's when it is in that Genus, else every one of the
+   * Genus. One per move, its sizes merged, in the Ladder's order from Ni up.
+   */
+  const offeredIn = (g: GenusId) => {
+    const variant = chosenVariant && variantOf(chosenVariant).genus === g ? chosenVariant : null;
+    const merged = new Map<AttractionId, Omit<AttractionState, "moria">>();
+    for (const { value, source, reviewStatus } of attractionsIn(g)) {
+      if (variant && !value.modes.some((m) => m.mode === variant.mode && m.melos === variant.melos)) continue;
+      const known = merged.get(value.id);
+      if (!known) {
+        const { id, degree, octave, sizes, assumed } = value;
+        merged.set(id, { id, degree, ...(octave === undefined ? {} : { octave }), sizes, assumed, source, reviewStatus });
+        continue;
+      }
+      merged.set(value.id, {
+        ...known,
+        sizes: [...new Set([...known.sizes, ...value.sizes])].sort((a, b) => Math.abs(a) - Math.abs(b)),
+        assumed: known.assumed && value.assumed,
+        source: known.source.includes(source) ? known.source : `${known.source}; ${source}`,
+      });
+    }
+    return [...merged.values()].sort(
+      (a, b) => DEGREE_NAMES.indexOf(a.degree) - DEGREE_NAMES.indexOf(b.degree) || a.sizes[0]! - b.sizes[0]!,
+    );
+  };
+  /** The size an offered Attraction moves its Degree by now, or null while off. */
+  const sizeOf = ({ id, sizes }: { id: AttractionId; sizes: readonly number[] }) => {
+    const size = activeAttractions.get(id);
+    return size !== undefined && sizes.includes(size) ? size : null;
+  };
   const shiftsIn = (g: GenusId) =>
-    attractionsIn(g)
-      .filter((a) => activeAttractions.has(a.value.id))
-      .map(({ value: { degree, moria } }) => ({ name: degree, moria }));
+    offeredIn(g).flatMap((a) => {
+      const moria = sizeOf(a);
+      return moria === null ? [] : [{ name: a.degree, moria, ...(a.octave === undefined ? {} : { octave: a.octave }) }];
+    });
   /**
    * The keys of the Ladder, as places in the plain Scale: low Ke to high Ga, and a fifth beyond every placed pivot.
    * A Fthora set aside with Before keeps its room, so Before and After have the same keys.
@@ -403,7 +442,7 @@ export function createPracticeSession({
 
   /** A new Genus or Mode Variant starts from the plain Scale: no Attraction, no Fthora. */
   function clearAttractions() {
-    activeAttractions = new Set();
+    activeAttractions = new Map();
     fthores = [];
     lastShown = true;
   }
@@ -451,7 +490,7 @@ export function createPracticeSession({
           isBase: former.id === baseId,
           isDominant: dominantIds.has(former.id),
           martyria: martyriaAnywhere(sounding, d),
-          attraction: shifts.find(({ name }) => name === d.name)?.moria ?? null,
+          attraction: shifts.find(({ name, octave }) => name === d.name && (octave === undefined || octave === d.octave))?.moria ?? null,
           before: earlier !== null && earlier !== d.moria ? earlier : null,
           formerName: former.id === d.id ? null : { name: former.name, octave: former.octave },
         };
@@ -471,15 +510,7 @@ export function createPracticeSession({
           : null,
         fthores: fthores.slice(0, appliedCount()).map((f) => ({ degreeId: scale[f.key - lowestKey]!.id, sign: f.sign })),
         fthoraSource: FTHORES.source,
-        attractions: attractionsIn(sounding).map(({ value: { id, degree, moria, assumed }, source, reviewStatus }) => ({
-          id,
-          degree,
-          moria,
-          assumed,
-          active: activeAttractions.has(id),
-          source,
-          reviewStatus,
-        })),
+        attractions: offeredIn(sounding).map((a) => ({ ...a, moria: sizeOf(a) })),
       };
     },
     pitchSettings(): PitchState {
@@ -581,17 +612,18 @@ export function createPracticeSession({
       rebuildScale();
     },
     /**
-     * Switch an Attraction of the current Genus on or off; a sounding Ison on that Degree moves with it. A Degree
-     * moves one way at a time, so switching one on switches off any other on the same Degree.
+     * Switch an offered Attraction on at one of the sizes its source gives, or off with null; a sounding Ison on that
+     * Degree moves with it. A Degree moves one way at a time, so switching one on switches off any other on it.
      */
-    toggleAttraction(id: AttractionId) {
-      const offered = attractionsIn(sounding);
-      const attraction = offered.find((a) => a.value.id === id);
+    setAttraction(id: AttractionId, moria: number | null) {
+      const offered = offeredIn(sounding);
+      const attraction = offered.find((a) => a.id === id);
       if (!attraction) throw new Error(`No Attraction ${id} in ${sounding}`);
-      if (activeAttractions.has(id)) activeAttractions.delete(id);
+      if (moria === null) activeAttractions.delete(id);
       else {
-        for (const other of offered) if (other.value.degree === attraction.value.degree) activeAttractions.delete(other.value.id);
-        activeAttractions.add(id);
+        if (!attraction.sizes.includes(moria)) throw new Error(`No size ${moria} for Attraction ${id}`);
+        for (const other of offered) if (other.degree === attraction.degree && other.id !== id) activeAttractions.delete(other.id);
+        activeAttractions.set(id, moria);
       }
       rebuildScale();
     },

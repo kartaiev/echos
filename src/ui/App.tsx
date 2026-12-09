@@ -277,7 +277,7 @@ export function App() {
             settingsHref={VIEW_HASHES.settings}
             onChooseModeVariant={chooseModeVariant}
             onChangeGenus={changeGenus}
-            onToggleAttraction={(id) => act(() => session.toggleAttraction(id))}
+            onSetAttraction={(id, moria) => act(() => session.setAttraction(id, moria))}
             fthoraActive={placing !== null || ladder.fthora !== null}
             onFthora={() => {
               // Placing a Fthora needs the Ladder in view.

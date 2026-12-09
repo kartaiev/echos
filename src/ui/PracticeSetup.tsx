@@ -16,7 +16,8 @@ interface PracticeSetupProps {
   settingsHref: string;
   onChooseModeVariant: (key: ModeVariantKey | null) => void;
   onChangeGenus: (genus: GenusId) => void;
-  onToggleAttraction: (id: AttractionId) => void;
+  /** Switch an Attraction on at one of its sizes, or off with null. */
+  onSetAttraction: (id: AttractionId, moria: number | null) => void;
   /** A Fthora is being placed or is on the Ladder. */
   fthoraActive: boolean;
   onFthora: () => void;
@@ -29,7 +30,7 @@ interface PracticeSetupProps {
  * What is being practised, read in one line above the Ladder; tapping it opens the choices. Setup is chosen once
  * per practice, so it stays folded and leaves the screen to the Ladder.
  */
-/** An Attraction as its toggle names it: the Degree and which way it moves. */
+/** An Attraction as its group names it: the Degree and which way it moves. */
 const attractionLabel = ({ id }: AttractionState) => t(`attraction.${id}`);
 
 export function PracticeSetup(props: PracticeSetupProps) {
@@ -95,19 +96,30 @@ export function PracticeSetup(props: PracticeSetupProps) {
         )}
         {ladder.attractions.length > 0 && (
           <div className="setup__attractions" role="group" aria-label={t("attractions.title")}>
-            <span className="setup__label">{t("attractions.title")}</span>
+            <div className="setup__attractions-head">
+              <span className="setup__label">{t("attractions.title")}</span>
+              <span className="setup__unit">{t("attractions.unit")}</span>
+            </div>
             <div className="setup__toggles">
+              {/* Each move with every size its source gives: a size switches it on, the same size again off. */}
               {ladder.attractions.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="setup__toggle setup__toggle--attraction"
-                  aria-pressed={a.active}
-                  onClick={() => props.onToggleAttraction(a.id)}
-                >
+                <div key={a.id} className={"setup__attraction" + (a.moria !== null ? " is-on" : "")} role="group" aria-label={attractionLabel(a)}>
                   <span className="setup__toggle-name">{attractionLabel(a)}</span>
-                  <span className="setup__toggle-size">{t("attractions.moria", { n: Math.abs(a.moria) })}</span>
-                </button>
+                  <div className="setup__sizes">
+                    {a.sizes.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        className="setup__size"
+                        aria-pressed={a.moria === size}
+                        aria-label={t("attractions.size", { move: attractionLabel(a), n: Math.abs(size) })}
+                        onClick={() => props.onSetAttraction(a.id, a.moria === size ? null : size)}
+                      >
+                        {Math.abs(size)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>

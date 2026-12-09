@@ -878,23 +878,22 @@ a {
   font-size: 0.9rem;
 }
 
-.setup__toggle {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-/* The Attractions stand under their label in even columns: the move on top, its size in moria under it. */
+/* The Attractions stand under their label in even columns: the move on top, a button for each size under it. */
 .setup__attractions {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.setup__attractions-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.setup__unit {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .setup__toggles {
@@ -903,36 +902,60 @@ a {
   gap: 8px;
 }
 
-.setup__toggle--attraction {
+.setup__attraction {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 6px 12px;
-  text-align: left;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.setup__attraction.is-on {
+  border-color: var(--cinnabar);
 }
 
 .setup__toggle-name {
+  padding-left: 4px;
+  font-size: 0.9rem;
   line-height: 1.2;
 }
 
-.setup__toggle-size {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 400;
+.setup__attraction.is-on .setup__toggle-name {
+  color: var(--cinnabar);
+  font-weight: 600;
 }
 
-.setup__toggle[aria-pressed="true"] .setup__toggle-size {
-  color: inherit;
+.setup__sizes {
+  display: flex;
+  gap: 6px;
 }
 
-.setup__toggle[aria-pressed="true"] {
+.setup__size {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.setup__size[aria-pressed="true"] {
   border-color: var(--cinnabar);
   background: var(--cinnabar-soft);
   color: var(--cinnabar);
   font-weight: 600;
+}
+
+.setup__size:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 2px;
 }
 
 .setup__link {
