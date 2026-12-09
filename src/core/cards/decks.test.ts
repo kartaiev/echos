@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { MELOS_IDS, MODE_VARIANTS } from "../theory/modeVariants";
+import { PMC_1881 } from "../theory/tuningSystems";
 import { DECKS, cardsOf } from "./decks";
 
 describe("Decks", () => {
@@ -121,10 +123,11 @@ describe("Decks", () => {
     expect(reached(true)).toEqual(all);
   });
 
-  it("has an Attraction Card for every rule from the courses, each with the Degree it moves and how", () => {
+  it("has an Attraction Card for every rule from the courses and from Boyer, each with the Degree it moves and how", () => {
     const attractions = cardsOf("attractions");
 
-    expect(attractions).toHaveLength(16);
+    expect(attractions).toHaveLength(51);
+    expect(attractions.filter((c) => c.id.startsWith("attraction:boyer-"))).toHaveLength(35);
     expect(attractions.find((c) => c.id === "attraction:first-vou-down-to-pa")).toMatchObject({
       kind: "attraction",
       where: { modes: ["first"] },
@@ -204,10 +207,61 @@ describe("Decks", () => {
     expect(last("diatonic-zo-up-to-ni")).toMatchObject({ ends: false });
   });
 
-  it("names a course for every Attraction rule", () => {
+  it("names a course, or the page of Boyer, for every Attraction rule", () => {
     for (const card of cardsOf("attractions")) {
-      if (card.kind === "attraction") expect(card.source).toMatch(/Trisagion School of Byzantine Music, (Octoëchos|ByzB) \d{3}/);
+      if (card.kind !== "attraction") continue;
+      if (card.rule.startsWith("boyer-")) expect(card.source).toMatch(/^John Michael Boyer, .*, p\. \d{3}/);
+      else expect(card.source).toMatch(/Trisagion School of Byzantine Music, (Octoëchos|ByzB) \d{3}/);
     }
+  });
+
+  it("says how far Boyer moves a Degree in each situation, and leaves the courses' rules without sizes", () => {
+    const at = (id: string) => cardsOf("attractions").find((c) => c.id === `attraction:${id}`);
+
+    expect(at("boyer-plagal-fourth-pa-passing")).toMatchObject({ degree: "Pa", turn: "raised", moria: [2] });
+    expect(at("boyer-plagal-fourth-pa-neighbor")).toMatchObject({ degree: "Pa", turn: "raised", moria: [4] });
+    expect(at("boyer-fourth-ke-to-vou")).toMatchObject({ degree: "Ke", turn: "lowered", moria: [2] });
+    expect(at("boyer-plagal-second-pa-to-vou")).toMatchObject({ moria: [6, 8] });
+    expect(at("boyer-first-di-towards-ga")).toMatchObject({ turn: "lowered", moria: [2, 4, 6], disputed: true });
+    expect(at("boyer-ga-no-rest-on-di")).toMatchObject({ turn: "natural" });
+    expect(at("boyer-ga-no-rest-on-di")).not.toHaveProperty("moria");
+    for (const card of cardsOf("attractions")) {
+      if (card.kind !== "attraction") continue;
+      if (!card.rule.startsWith("boyer-")) expect(card).not.toHaveProperty("moria");
+      else if (card.turn !== "natural") expect(card.moria!.length).toBeGreaterThan(0);
+      // A Zo Boyer sizes says how far it moves, not where it sits above Ke.
+      if (card.moria) expect(card).not.toHaveProperty("aboveKe");
+    }
+  });
+
+  it("asks about Boyer's moves only as the Ladder offers them, in the same Mode Variants and sizes", () => {
+    for (const card of cardsOf("attractions")) {
+      if (card.kind !== "attraction" || !card.moria || typeof card.where === "string") continue;
+      const { modes, melos } = card.where;
+      for (const mode of modes) {
+        for (const m of melos ? [melos] : MELOS_IDS) {
+          const genus = MODE_VARIANTS[mode][m].value.genus;
+          const offered = PMC_1881.attractions
+            .map(({ value }) => value)
+            .filter((a) => a.genus === genus && a.id === `${card.degree.toLowerCase()}-${card.turn}` && a.modes.some((v) => v.mode === mode && v.melos === m))
+            .flatMap((a) => a.sizes.map(Math.abs));
+          expect({ rule: card.rule, mode, melos: m, sizes: card.moria.filter((n) => offered.includes(n)) }).toEqual({ rule: card.rule, mode, melos: m, sizes: card.moria });
+        }
+      }
+    }
+  });
+
+  it("draws Boyer's situations on the Scale of their Mode", () => {
+    const moria = (id: string) => {
+      const card = cardsOf("attractions").find((c) => c.id === `attraction:${id}`);
+      return card?.kind === "attraction" ? card.paths[0]!.map((step) => step.moria) : [];
+    };
+
+    // The 3rd Mode is Enharmonic: Vou a half step under Ga.
+    expect(moria("boyer-third-vou-neighbor")).toEqual([30, 24, 30]);
+    // The 2nd Mode on Di is soft chromatic, the Plagal 2nd on Pa hard chromatic.
+    expect(moria("boyer-second-pa-to-vou")).toEqual([0, 8, 22]);
+    expect(moria("boyer-plagal-second-ga-down")).toEqual([42, 38, 18]);
   });
 
   it("gives every Card an id of its own", () => {

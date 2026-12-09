@@ -85,6 +85,12 @@ function CardFace({ card }: { card: Card }) {
 /** One step of the melody in words: up or down so many Degrees, or the same Degree. */
 const stepLabel = (step: number) => (step === 0 ? t("cards.same") : t(step > 0 ? "cards.up" : "cards.down", { n: Math.abs(step) }));
 
+/** The sizes a source gives, as said aloud: "4", "2 or 4", "2, 4 or 6". */
+function sizesLabel(sizes: readonly number[]): string {
+  const last = sizes.at(-1)!;
+  return sizes.length === 1 ? `${last}` : `${sizes.slice(0, -1).join(", ")} ${t("cards.or")} ${last}`;
+}
+
 function CardAnswer({ card }: { card: Card }) {
   if (card.kind === "attraction") {
     const turn = card.slightly && card.turn !== "natural" ? (`slightly-${card.turn}` as const) : card.turn;
@@ -99,6 +105,7 @@ function CardAnswer({ card }: { card: Card }) {
           ))}
         </div>
         <p className="flashcard__answer">{t(`cards.turn.${turn}`)}</p>
+        {card.moria && <p className="flashcard__also">{t("cards.byMoria", { sizes: sizesLabel(card.moria) })}</p>}
         {card.aboveKe !== undefined && <p className="flashcard__also">{t("cards.aboveKe", { n: card.aboveKe })}</p>}
         {card.disputed && <p className="flashcard__also">{t("cards.disputed")}</p>}
       </>

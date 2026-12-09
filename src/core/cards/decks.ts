@@ -64,7 +64,7 @@ export interface AttractionCard extends Omit<AttractionRule, "id" | "reviewStatu
   rule: AttractionRuleId;
   /** How the melody moves in the situation, each note at its place on the Scale. */
   paths: readonly (readonly PathStep[])[];
-  /** For Zo, the one Attraction a source sizes: its place in moria above Ke, natural or lowered (ADR-0008). */
+  /** For Zo in the courses' rules, which give no sizes: its place in moria above Ke, natural or lowered (ADR-0008). */
   aboveKe?: number;
 }
 
@@ -164,7 +164,8 @@ const attractionCards: AttractionCard[] = ATTRACTION_RULES.map(({ id, reviewStat
     const scale = scaleOf(genusOf(rule.where));
     return path.map((note) => ({ ...note, moria: scale.find((d) => d.name === note.name && d.octave === note.octave)!.moria }));
   }),
-  ...(rule.degree === "Zo" && { aboveKe: NATURAL_ZO_ABOVE_KE + (rule.turn === "lowered" ? ZO_LOWERED_BY : 0) }),
+  // A rule that gives its own sizes says how far Zo moves instead.
+  ...(rule.degree === "Zo" && !("moria" in rule) && { aboveKe: NATURAL_ZO_ABOVE_KE + (rule.turn === "lowered" ? ZO_LOWERED_BY : 0) }),
 }));
 
 export const DECKS: Record<DeckId, Deck> = {
