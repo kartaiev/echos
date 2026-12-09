@@ -1,0 +1,17 @@
+# Attraction Cards from Boyer, each with its size
+
+Adds to ADR-0015.
+
+The Attraction Cards asked only about the situations the Trisagion courses describe, and said which way a Degree moves, not how far. Boyer's lesson book, Chapters 3-5, describes each Mode's Melodic Attractions by situation: a passing tone, a neighbour tone, a cadence, the final cadence of a piece. For each one he gives the size in moria. The Ladder already offers his sizes (ADR-0024). The Deck now teaches when each size is sung.
+
+**One Card per situation.** Each Card shows the Mode (and Melos, where only one is meant), the situation in our own words, and the path of the melody. Its answer gives the direction and the sizes Boyer allows there: "Raised, by 2 or 4 moria". Where Boyer says a Degree stays natural unless something follows (Ga before a cadence on Di), that gets a Card too, with no size.
+
+**After the courses' Cards.** The 16 Trisagion Cards come first. Boyer's 38 follow them, by chapter: the Plagal 4th, 4th and 1st Modes, the 3rd and Grave, then the chromatic Modes. A student meets the school's rules before the book's.
+
+**No clash with the courses.** Where a Trisagion Card already asks about a situation, Boyer's Card asks about a different one (a cadence instead of a passing tone, say), or is left out. Where Boyer and a course disagree about the same situation, the course stands. The 1st Mode's Vou going up to Di stays natural, though Boyer lets almost any rising Vou be raised.
+
+**Sizes as on the Ladder.** As in ADR-0024, his hard Diatonic is our Enharmonic, so in the 3rd and Grave Modes his Vou raised 4 is our 2, and his raised 2 is already in our Scale. A Zo Boyer sizes says how far it moves rather than its place above Ke (ADR-0008).
+
+**Left out:** situations whose path leaves the octave from Ni to Ni′. One example is Ni in the hard-chromatic Modes as a passing tone from the Zo below. Also left out are Papadic forms and the 4th Sticheraric on Pa, whose rules are those of its sub-modes, already covered.
+
+Every Card stays `unreviewed` (ADR-0001) until the Trisagion teachers check it.
