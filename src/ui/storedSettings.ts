@@ -5,7 +5,7 @@ import { isPitchSettings, type PitchSettings } from "../core/practice/pitchSetti
 import { isLanguage, type Language } from "../i18n/translations";
 import { isTheme, type Theme } from "./theme";
 import { isLadderSides, type LadderSides } from "./ladderPlacement";
-import { isMetronomeSettings, type MetronomeSettings } from "../core/practice/metronomeSettings";
+import { isStoredMetronomeSettings, restoreMetronomeSettings, type MetronomeSettings } from "../core/practice/metronomeSettings";
 
 const PITCH_KEY = "echos.pitchSettings.v1";
 const ISON_VOICE_KEY = "echos.isonVoice.v1";
@@ -44,7 +44,10 @@ export const saveIsonVoice = (voice: IsonVoice) => save(ISON_VOICE_KEY, voice);
 /** null is saved when the student leaves the Mode Variant; it loads as no Mode Variant. */
 export const loadModeVariant = () => load(MODE_VARIANT_KEY, isModeVariantKey);
 export const saveModeVariant = (key: ModeVariantKey | null) => save(MODE_VARIANT_KEY, key);
-export const loadMetronomeSettings = () => load(METRONOME_KEY, isMetronomeSettings);
+export const loadMetronomeSettings = (): MetronomeSettings | undefined => {
+  const stored = load(METRONOME_KEY, isStoredMetronomeSettings);
+  return stored && restoreMetronomeSettings(stored);
+};
 export const saveMetronomeSettings = (settings: MetronomeSettings) => save(METRONOME_KEY, settings);
 export const loadLanguage = () => load(LANGUAGE_KEY, isLanguage);
 export const saveLanguage = (language: Language) => save(LANGUAGE_KEY, language);

@@ -651,14 +651,38 @@ describe("Practice Session: Metronome", () => {
     expect(session.metronome().chronoiPerMinute).toBe(kept);
   });
 
-  it("restores tempo and grouping saved on the device without sounding", () => {
+  it("restores tempo, grouping and volume saved on the device without sounding", () => {
     const audio = createRecordingAudioOutput();
-    const session = createPracticeSession({ audio, metronome: { chronoiPerMinute: 120, grouping: 4 } });
+    const session = createPracticeSession({ audio, metronome: { chronoiPerMinute: 120, grouping: 4, volume: 0.4 } });
 
     expect(audio.clickTracks).toEqual([]);
     session.startMetronome();
 
-    expect(audio.clickTracks[0]).toMatchObject({ intervalMs: 500, accentEvery: 4 });
+    expect(audio.clickTracks[0]).toMatchObject({ intervalMs: 500, accentEvery: 4, volume: 0.4 });
+  });
+
+  it("makes a running metronome louder or softer without starting the beat again", () => {
+    const { audio, session } = setup();
+    session.startMetronome();
+
+    session.setMetronome({ volume: 1 });
+    session.setMetronome({ volume: 0.2 });
+
+    expect(audio.clickTracks).toHaveLength(1);
+    expect(audio.clickTracks[0]).toMatchObject({ stopped: false, volume: 0.2 });
+    expect(session.metronome().volume).toBe(0.2);
+
+    // A new tempo starts it again, at the volume chosen.
+    session.setMetronome({ chronoiPerMinute: 120 });
+    expect(audio.clickTracks[1]).toMatchObject({ intervalMs: 500, volume: 0.2 });
+  });
+
+  it("keeps the metronome volume between silent and full", () => {
+    const { session } = setup();
+    session.setMetronome({ volume: 1.5 });
+    expect(session.metronome().volume).toBe(1);
+    session.setMetronome({ volume: -1 });
+    expect(session.metronome().volume).toBe(0);
   });
 
   it("runs together with the Ison: neither starts, stops nor restarts the other", () => {

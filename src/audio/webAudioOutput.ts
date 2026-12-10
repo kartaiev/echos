@@ -53,15 +53,19 @@ const VOLUME_GLIDE_S = 0.05;
  *
  * The levels leave room for all three at once. Where peaks of all three still meet, the safety limiter, which sits
  * above everything else, takes them off for a moment, and the ceiling after it keeps every peak under -1 dB: with the
- * Ison at full volume, Degrees and the metronome, the sum peaks -1.4 dB, measured offline. The Ison alone never
- * reaches either of them.
+ * Ison at full volume, Degrees and the metronome, the sum peaked -1.4 dB, measured offline with the quieter
+ * semantron strike the metronome had then. The Ison alone never reaches either of them.
  */
 const MASTER_GAIN = 2.5;
 const LIMIT_DB = -9;
 const TONES_TRIM = 0.6;
 /** The Ison at its default volume (0.6) measures -16 LUFS, the same on every Degree. */
 const ISON_LEVEL = 1.1;
-const CLICK_LEVEL = 0.25;
+/**
+ * The metronome at full volume. At its default volume (0.75) a click peaks near -14 dBFS, as the blip did when it
+ * still went through the tones' limiter, and the accent near -8.6 dBFS; at full volume 2.5 dB more.
+ */
+const CLICK_LEVEL = 0.9;
 const SAFETY_DB = -1;
 
 /**
@@ -607,13 +611,14 @@ function scheduleClick(ctx: AudioContext, output: AudioNode, at: number, accent:
  * The metronome: its own output node, so it never touches the voices that sound beside it. If the context is
  * replaced it starts again on the new one from the first of the group, as a tempo change does.
  */
-function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): PlayingClickTrack {
+function playClickTrack({ intervalMs, accentEvery, volume: startVolume }: ClickTrackRequest): PlayingClickTrack {
   const interval = intervalMs / 1000;
   let ctx!: AudioContext;
   let output!: GainNode;
   let first = 0;
   let index = 0;
   let timer = 0;
+  let volume = startVolume;
 
   function schedule() {
     const horizon = ctx.currentTime + (document.hidden ? HIDDEN_LOOKAHEAD_S : LOOKAHEAD_S);
@@ -629,6 +634,7 @@ function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): Playing
     ctx = next;
     first = ctx.currentTime + FIRST_CLICK_DELAY_S;
     output = ctx.createGain();
+    output.gain.value = volume;
     output.connect(clickOutputOf(ctx));
     index = 0;
     schedule();
@@ -653,6 +659,10 @@ function playClickTrack({ intervalMs, accentEvery }: ClickTrackRequest): Playing
       placed.gain.setValueAtTime(placed.gain.value, now);
       placed.gain.linearRampToValueAtTime(0, now + 0.01);
       setTimeout(() => placed.disconnect(), (HIDDEN_LOOKAHEAD_S + 0.1) * 1000);
+    },
+    setVolume(next: number) {
+      volume = next;
+      if (!stopped) output.gain.setTargetAtTime(next, ctx.currentTime, VOLUME_GLIDE_S);
     },
     elapsedMs() {
       // What is heard now left the audio clock one output latency ago.

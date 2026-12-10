@@ -411,7 +411,7 @@ export function createPracticeSession({
   function startClicks() {
     clicks?.stop();
     const accentEvery = tempo.grouping === 1 ? null : tempo.grouping;
-    clicks = audio.playClickTrack({ intervalMs: chronosMs(tempo.chronoiPerMinute), accentEvery });
+    clicks = audio.playClickTrack({ intervalMs: chronosMs(tempo.chronoiPerMinute), accentEvery, volume: tempo.volume });
   }
 
   function stopClicks() {
@@ -419,11 +419,21 @@ export function createPracticeSession({
     clicks = null;
   }
 
-  /** A running metronome starts again from the first of the group, so the count and the accent stay together. */
+  /**
+   * A running metronome starts again from the first of the group, so the count and the accent stay together. A new
+   * volume alone only makes the clicks louder or softer: the beat goes on.
+   */
   function changeTempo(change: Partial<MetronomeSettings>) {
     const next = { ...tempo, ...change };
-    tempo = { chronoiPerMinute: clampTempo(next.chronoiPerMinute), grouping: next.grouping };
-    if (clicks) startClicks();
+    const previous = tempo;
+    tempo = {
+      chronoiPerMinute: clampTempo(next.chronoiPerMinute),
+      grouping: next.grouping,
+      volume: Math.min(1, Math.max(0, next.volume)),
+    };
+    if (!clicks) return;
+    if (tempo.chronoiPerMinute !== previous.chronoiPerMinute || tempo.grouping !== previous.grouping) startClicks();
+    else if (tempo.volume !== previous.volume) clicks.setVolume(tempo.volume);
   }
 
   function currentCount(): number | null {
@@ -682,7 +692,7 @@ export function createPracticeSession({
         count: currentCount(),
       };
     },
-    /** Change tempo and/or grouping; the tempo is kept to a whole number of chronoi a minute from 40 to 320. */
+    /** Change tempo, grouping and/or volume; the tempo is kept to a whole number of chronoi a minute from 40 to 320. */
     setMetronome: changeTempo,
     /** Set the tempo to the slowest of the preset's range; the grouping stays. */
     chooseTempoPreset(id: TempoPresetId) {

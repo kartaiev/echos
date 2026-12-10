@@ -42,6 +42,9 @@ export function createRecordingAudioOutput() {
         stop() {
           recorded.stopped = true;
         },
+        setVolume(volume) {
+          recorded.volume = volume;
+        },
         elapsedMs: () => recorded.elapsedMs,
       };
     },

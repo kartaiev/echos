@@ -197,6 +197,19 @@ export function TempoPanel({ metronome, presets, onChange, onChoosePreset }: Tem
           onChange={(g) => onChange({ grouping: g })}
         />
       </div>
+
+      <label className="transport__row">
+        <span className="transport__label">{t("metronome.volume")}</span>
+        <input
+          className="transport__range"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={metronome.volume}
+          onChange={(e) => onChange({ volume: Number(e.target.value) })}
+        />
+      </label>
     </>
   );
 }
