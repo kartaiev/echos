@@ -155,19 +155,14 @@ function clickOutputOf(ctx: BaseAudioContext): AudioNode {
 }
 
 /**
- * The metronome strikes a semantron, the wooden board struck to call to prayer: a mallet's short knock (filtered
- * noise) and the board's few uneven resonances (sines whose ratios are not harmonic, as a plank's are), each dying
- * away fast. The first chronos of a group is struck lower, harder and a little longer.
+ * Clicks are short blips, the accent higher and louder. They came back after the semantron strike (#91, #96): the
+ * blip sits above the Ison and the Degrees and covers neither.
  */
-const BOARD_RATIOS = [1, 2.32, 4.07] as const;
-const BOARD_LEVELS = [1, 0.45, 0.2] as const;
-/*
- * The board's first, lower voice, chosen by ear over a higher, shorter strike (1050 and 820 Hz for 50 and 70 ms).
- */
-const STRIKE = { hz: 640, gain: 0.32, decayS: 0.09 };
-const ACCENT_STRIKE = { hz: 470, gain: 0.5, decayS: 0.13 };
-const KNOCK_HZ = 2400;
-const KNOCK_DECAY_S = 0.018;
+const CLICK_HZ = 1320;
+const ACCENT_HZ = 1760;
+const CLICK_GAIN = 0.3;
+const ACCENT_GAIN = 0.55;
+const CLICK_DECAY_S = 0.04;
 /** The first click waits a moment so its attack is not cut off. */
 const FIRST_CLICK_DELAY_S = 0.05;
 /**
@@ -594,51 +589,18 @@ export function soundStatus(): string {
     + `distrusted ${distrusted}; silent ${knownSilent}`;
 }
 
-/** A short burst of white noise, made once per context: the mallet's knock. */
-const knockNoise = new WeakMap<BaseAudioContext, AudioBuffer>();
-function knockBuffer(ctx: AudioContext): AudioBuffer {
-  let buffer = knockNoise.get(ctx);
-  if (!buffer) {
-    buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.05), ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    knockNoise.set(ctx, buffer);
-  }
-  return buffer;
-}
-
-/** One strike of the semantron at the given time on the audio clock. */
+/** One click of the metronome at the given time on the audio clock. */
 function scheduleClick(ctx: AudioContext, output: AudioNode, at: number, accent: boolean) {
-  const strike = accent ? ACCENT_STRIKE : STRIKE;
-  const end = at + strike.decayS + 0.02;
-  BOARD_RATIOS.forEach((ratio, i) => {
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = strike.hz * ratio;
-    // The board sounds a little sharp as the mallet lands, then settles.
-    osc.frequency.setValueAtTime(strike.hz * ratio * 1.04, at);
-    osc.frequency.exponentialRampToValueAtTime(strike.hz * ratio, at + 0.02);
-    const envelope = ctx.createGain();
-    envelope.gain.setValueAtTime(0, at);
-    envelope.gain.linearRampToValueAtTime(strike.gain * BOARD_LEVELS[i]!, at + 0.002);
-    // Higher resonances die faster, as in wood.
-    envelope.gain.exponentialRampToValueAtTime(0.0001, at + strike.decayS / (1 + i * 0.8));
-    osc.connect(envelope).connect(output);
-    osc.start(at);
-    osc.stop(end);
-  });
-  const knock = ctx.createBufferSource();
-  knock.buffer = knockBuffer(ctx);
-  const band = ctx.createBiquadFilter();
-  band.type = "bandpass";
-  band.frequency.value = KNOCK_HZ;
-  band.Q.value = 1.2;
-  const knockEnvelope = ctx.createGain();
-  knockEnvelope.gain.setValueAtTime(strike.gain * 0.6, at);
-  knockEnvelope.gain.exponentialRampToValueAtTime(0.0001, at + KNOCK_DECAY_S);
-  knock.connect(band).connect(knockEnvelope).connect(output);
-  knock.start(at);
-  knock.stop(at + KNOCK_DECAY_S + 0.01);
+  const osc = ctx.createOscillator();
+  osc.type = "triangle";
+  osc.frequency.value = accent ? ACCENT_HZ : CLICK_HZ;
+  const envelope = ctx.createGain();
+  envelope.gain.setValueAtTime(0, at);
+  envelope.gain.linearRampToValueAtTime(accent ? ACCENT_GAIN : CLICK_GAIN, at + 0.002);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, at + CLICK_DECAY_S);
+  osc.connect(envelope).connect(output);
+  osc.start(at);
+  osc.stop(at + CLICK_DECAY_S + 0.01);
 }
 
 /**
