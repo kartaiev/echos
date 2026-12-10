@@ -164,12 +164,12 @@ export function App() {
       saveIsonVoice({ vowel, volume });
     });
 
-  /** Runs a command that may change tempo or grouping, then remembers them. */
+  /** Runs a command that may change tempo, grouping or volume, then remembers them. */
   const actOnMetronome = (command: () => void) =>
     act(() => {
       command();
-      const { chronoiPerMinute, grouping } = session.metronome();
-      saveMetronomeSettings({ chronoiPerMinute, grouping });
+      const { chronoiPerMinute, grouping, volume } = session.metronome();
+      saveMetronomeSettings({ chronoiPerMinute, grouping, volume });
     });
 
   const changeMetronome = (change: Partial<MetronomeSettings>) => actOnMetronome(() => session.setMetronome(change));

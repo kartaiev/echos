@@ -10,7 +10,10 @@ class FakeParam {
     this.ramps.push(value);
   }
   exponentialRampToValueAtTime() {}
-  setTargetAtTime() {}
+  targets: number[] = [];
+  setTargetAtTime(value: number) {
+    this.targets.push(value);
+  }
   cancelScheduledValues() {}
   curve: { values: number[]; at: number; duration: number } | null = null;
   curves: { values: number[]; at: number; duration: number }[] = [];
@@ -335,23 +338,31 @@ describe("Web Audio output after an app switch", () => {
     expect(output.isRunning()).toBe(true);
   });
 
-  // Each strike of the semantron is three resonances of the board; the first is its fundamental.
-  const fundamentals = (oscs: FakeOscillator[]) => oscs.filter((_, i) => i % 3 === 0).map((osc) => osc.frequency.value);
-
-  it("strikes the semantron alike every chronos when there is no accent", async () => {
+  it("plays the metronome at its volume, and changes it while it runs", async () => {
     const { createWebAudioOutput } = await import("./webAudioOutput");
     const output = createWebAudioOutput();
-    output.playClickTrack({ intervalMs: 100, accentEvery: null });
+    const track = output.playClickTrack({ intervalMs: 500, accentEvery: 2, volume: 0.4 });
 
-    const strikes = fundamentals(oscillators);
-    expect(strikes.length).toBeGreaterThan(1);
-    expect(strikes.every((hz) => hz === 640)).toBe(true);
+    const trackGain = gains.find((gain) => gain.value === 0.4);
+    expect(trackGain).toBeDefined();
+    track.setVolume(0.9);
+    expect(trackGain!.targets).toEqual([0.9]);
+  });
+
+  it("sounds every click alike when there is no accent", async () => {
+    const { createWebAudioOutput } = await import("./webAudioOutput");
+    const output = createWebAudioOutput();
+    output.playClickTrack({ intervalMs: 100, accentEvery: null, volume: 0.75 });
+
+    const clicks = oscillators.map((osc) => osc.frequency.value);
+    expect(clicks.length).toBeGreaterThan(1);
+    expect(clicks.every((hz) => hz === 1320)).toBe(true);
   });
 
   it("brings the metronome back on a fresh context the same way, with no Ison sounding", async () => {
     const { createWebAudioOutput } = await import("./webAudioOutput");
     const output = createWebAudioOutput();
-    output.playClickTrack({ intervalMs: 750, accentEvery: 4 });
+    output.playClickTrack({ intervalMs: 750, accentEvery: 4, volume: 0.75 });
     const [first] = contexts;
 
     leave();
@@ -366,8 +377,8 @@ describe("Web Audio output after an app switch", () => {
     expect(contexts).toHaveLength(2);
     // The first click of the group is placed on the fresh context at once.
     expect(oscillators.length).toBeGreaterThan(clicksBefore);
-    // The accented strike: the board's fundamental is lower.
-    expect(oscillators[clicksBefore]!.frequency.value).toBe(470);
+    // The accented click: higher.
+    expect(oscillators[clicksBefore]!.frequency.value).toBe(1760);
     expect(output.isRunning()).toBe(true);
   });
 
@@ -535,7 +546,7 @@ describe("Web Audio output after an app switch", () => {
     vi.stubGlobal("navigator", { audioSession: { type: "playback" } });
     const { createWebAudioOutput } = await import("./webAudioOutput");
     const output = createWebAudioOutput();
-    output.playClickTrack({ intervalMs: 750, accentEvery: 4 });
+    output.playClickTrack({ intervalMs: 750, accentEvery: 4, volume: 0.75 });
 
     leave();
     comeBack();

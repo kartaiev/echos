@@ -37,11 +37,15 @@ export interface ClickTrackRequest {
   intervalMs: number;
   /** Every how many clicks the accent falls, counting the first click as accented; null for no accent at all. */
   accentEvery: number | null;
+  /** Loudness from 0 to 1. */
+  volume: number;
 }
 
 /** A click track that has started. */
 export interface PlayingClickTrack {
   stop(): void;
+  /** Changes the loudness of the clicks to come, and of those already placed ahead. */
+  setVolume(volume: number): void;
   /**
    * Time since the first click was heard, on the audio clock, so a visual count can follow the sound;
    * negative before it is heard.
