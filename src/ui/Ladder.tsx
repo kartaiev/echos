@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { logSound } from "../audio/soundLog";
 import type { Ladder as LadderModel, VoiceReading } from "../core/practice/PracticeSession";
 import { degreeLabel, t } from "../i18n/translations";
-import { placeKeys, type LadderSides } from "./ladderPlacement";
+import { placeKeys, type KeyPlace, type LadderSides } from "./ladderPlacement";
 import { fthoraGlyph, martyriaGlyphs } from "./martyriaGlyphs";
 
 /** How long a Degree must be held to count as a long press instead of a tap; the hold ring in styles.css matches it. */
@@ -21,6 +21,8 @@ const MIN_PX_PER_MORIA = 4.6;
 const MIN_PX_PER_STEP = 54;
 /** Room at both ends of the keyboard for half a key. */
 const KEYBOARD_PAD_PX = 40;
+/** A key that stands off its Degree's place on the rail, moved to clear a neighbour. */
+const isMoved = (place: KeyPlace) => Math.abs(place.key - place.rail) > 1e-6;
 /** The ring that answers a tap; it fades on its own, so it never stays on the last Degree like a state. */
 const STRIKE_MS = 650;
 
@@ -388,6 +390,42 @@ export function Ladder(props: LadderProps) {
             })}
           </svg>
         )}
+        {/* Both sides: a key moved off its moria to clear its neighbour gets a slanted tick to its true place. */}
+        {!oneSide &&
+          (["first", "second"] as const).map((sideName) => {
+            const moved = places.flatMap((place, index) => (place.side === sideName && isMoved(place) ? [{ place, index }] : []));
+            if (moved.length === 0) return null;
+            return (
+              <svg
+                key={sideName}
+                className={`ladder__ticks is-${sideName}`}
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {moved.map(({ place, index }) => {
+                  const degree = ladder.degrees[index]!;
+                  const rail = place.rail * 100;
+                  const key = place.key * 100;
+                  // In the tick box's own units: from the rail across to the key's edge, and along the ladder.
+                  const points = horizontal
+                    ? sideName === "first"
+                      ? [[rail, 0], [rail, 25], [key, 75], [key, 100]]
+                      : [[rail, 100], [rail, 75], [key, 25], [key, 0]]
+                    : sideName === "first"
+                      ? [[100, 100 - rail], [75, 100 - rail], [25, 100 - key], [0, 100 - key]]
+                      : [[0, 100 - rail], [25, 100 - rail], [75, 100 - key], [100, 100 - key]];
+                  return (
+                    <polyline
+                      key={index}
+                      className={degree.id === isonDegreeId ? "is-ison" : undefined}
+                      points={points.map(([x, y]) => `${x},${y}`).join(" ")}
+                    />
+                  );
+                })}
+              </svg>
+            );
+          })}
         {/* The voice on the rail, moving as the student sings; the knots between it and its Degree light up. */}
         {voice && (
           <span className="ladder__voice-knots" style={stretch(voice.moria - voice.offMoria, voice.moria)} aria-hidden="true" />
@@ -403,12 +441,24 @@ export function Ladder(props: LadderProps) {
           // Voice Check: the Degree nearest the voice carries how many moria off it the voice is.
           const sungOff = voice?.degreeId === degree.id ? Math.round(voice.offMoria) : null;
           // Base outranks Dominant: the Base is often listed among the Dominant Degrees too.
-          const marks = [
-            degree.isBase ? t("ladder.baseMark") : degree.isDominant ? t("ladder.dominantMark") : null,
-            degree.attraction === null ? null : degree.attraction < 0 ? t("ladder.loweredMark") : t("ladder.raisedMark"),
-          ].filter((m): m is string => m !== null);
+          const roleMark = degree.isBase ? t("ladder.baseMark") : degree.isDominant ? t("ladder.dominantMark") : null;
+          const attractionMark =
+            degree.attraction === null ? null : degree.attraction < 0 ? t("ladder.loweredMark") : t("ladder.raisedMark");
+          const marks = [roleMark, attractionMark].filter((m): m is string => m !== null);
           const pivotSign = ladder.fthores.find((f) => f.degreeId === degree.id)?.sign;
           const former = degree.formerName && degreeLabel(degree.formerName.name, degree.formerName.octave);
+          /*
+           * A key has room for its name and one line under it. The Attraction just switched on is written there, else
+           * the name a Fthora took, else Base or Dominant; the key's fill or outline still shows those two, and every
+           * mark is read aloud.
+           */
+          const shownLine: { text: string; former: boolean } | null = attractionMark
+            ? { text: attractionMark, former: false }
+            : former
+              ? { text: former, former: true }
+              : roleMark
+                ? { text: roleMark, former: false }
+                : null;
           // The Ison key is filled, so its mark is only read aloud; so is the Fthora, drawn as its sign.
           const spoken = [
             ...(former ? [t("ladder.formerName", { degree: former })] : []),
@@ -428,6 +478,7 @@ export function Ladder(props: LadderProps) {
             isIson && "is-ison",
             degree.attraction !== null && "is-attracted",
             sungOff !== null && "is-sung",
+            !oneSide && isMoved(place) && "is-moved",
           ];
           return (
             // Keyed by place: a Fthora renames keys, and a key keeps its focus and its press through that.
@@ -464,16 +515,11 @@ export function Ladder(props: LadderProps) {
                 </span>
                 <span className="ladder__text">
                   <span className="ladder__name">{degreeLabel(degree.name, degree.octave)}</span>
-                  {former && (
-                    <span className="ladder__former" aria-hidden="true">
-                      {former}
+                  {shownLine && (
+                    <span className={shownLine.former ? "ladder__former" : "ladder__marks"} aria-hidden="true">
+                      {shownLine.text}
                     </span>
                   )}
-                  {marks.map((mark) => (
-                    <span key={mark} className="ladder__marks">
-                      {mark}
-                    </span>
-                  ))}
                 </span>
               </button>
               {/* The Degree's bead on the cord, at its true moria. */}

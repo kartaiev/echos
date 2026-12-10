@@ -7,11 +7,36 @@ const range = { lowestMoria: 0, highestMoria: 90 };
 
 describe("Placing the keys of the Ladder", () => {
   it("on both sides: each key stands at its own moria, alternating sides of the rail", () => {
-    const places = placeKeys(moria, range, "both");
+    // The Diatonic from Ni: neighbours on one side are 20 moria apart or more.
+    const diatonic = [0, 12, 22, 30, 42, 54, 64, 72];
+    const places = placeKeys(diatonic, { lowestMoria: 0, highestMoria: 72 }, "both");
 
-    expect(places.map((p) => p.key)).toEqual(moria.map((m) => m / 90));
-    expect(places.map((p) => p.rail)).toEqual(moria.map((m) => m / 90));
-    expect(places.map((p) => p.side)).toEqual(["first", "second", "first", "second", "first", "second", "first", "second", "first", "second"]);
+    expect(places.map((p) => p.key)).toEqual(diatonic.map((m) => m / 72));
+    expect(places.map((p) => p.rail)).toEqual(diatonic.map((m) => m / 72));
+    expect(places.map((p) => p.side)).toEqual(["first", "second", "first", "second", "first", "second", "first", "second"]);
+  });
+
+  it("on both sides, keys brought closer than 16 moria move apart just enough; the rail keeps the true moria", () => {
+    // Two keys on the second side, at 12 and 24, are 12 moria apart, as Vou raised and Di lowered are in the 1st Mode.
+    const attracted = [0, 12, 22, 24, 42, 54, 64, 72];
+    const places = placeKeys(attracted, { lowestMoria: -29, highestMoria: 101 }, "both");
+    const moriaOf = (share: number) => share * 130 - 29;
+
+    expect(places.map((p) => moriaOf(p.rail))).toEqual(attracted.map((m) => expect.closeTo(m, 9)));
+    // Each of the two gives 2 moria; the rest stay where they are.
+    expect(places.map((p) => moriaOf(p.key))).toEqual([0, 10, 22, 26, 42, 54, 64, 72].map((m) => expect.closeTo(m, 9)));
+  });
+
+  it("on both sides, a crowded side spreads as one group and stays on the ladder", () => {
+    const places = placeKeys(moria, range, "both");
+    for (const side of ["first", "second"]) {
+      const keys = places.filter((p) => p.side === side).map((p) => p.key);
+      keys.slice(1).forEach((key, i) => expect(key - keys[i]!).toBeGreaterThanOrEqual(16 / 90 - 1e-9));
+      for (const key of keys) {
+        expect(key).toBeGreaterThanOrEqual(0);
+        expect(key).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   it("on one side: the keys stand at equal steps, all on one side, and the rail keeps the true moria", () => {
