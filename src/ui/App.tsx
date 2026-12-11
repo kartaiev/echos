@@ -307,11 +307,22 @@ export function App() {
             onShow={(shown) => act(() => session.showFthora(shown))}
             onRemove={() => act(() => session.clearFthora())}
           />
-          {!isonHeld && placing === null && (
-            // Screen readers have the full hint on the Ladder itself.
-            <p className="ladder-hint" aria-hidden="true">
-              {t("ladder.holdHint")}
+          {/*
+           * While Voice Check is on, the hint's line says where it stands, so a silent microphone is never mistaken
+           * for a broken one; only its words change, so the Ladder below does not move as the voice comes and goes.
+           */}
+          {placing === null && listening && voice.problem === null ? (
+            <p className={`ladder-hint voice-status is-${voice.state}`} role="status">
+              {t(`voice.status.${voice.state}`)}
             </p>
+          ) : (
+            !isonHeld &&
+            placing === null && (
+              // Screen readers have the full hint on the Ladder itself.
+              <p className="ladder-hint" aria-hidden="true">
+                {t("ladder.holdHint")}
+              </p>
+            )
           )}
           <Ladder
             ladder={ladder}

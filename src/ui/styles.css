@@ -2218,6 +2218,57 @@ a {
   left: -10px;
 }
 
+/*
+ * Voice Check's line, in the hint's place: a small knot before the words, red and breathing while the voice is heard,
+ * still while it waits, amber when nothing has been heard for a while.
+ */
+.voice-status {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  /* Room for two lines whatever the words, so the Ladder stays put as the state changes. */
+  min-height: calc(2 * 1.35em);
+}
+
+.voice-status::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-1px);
+}
+
+.voice-status.is-hearing {
+  color: var(--text);
+}
+
+.voice-status.is-hearing::before {
+  background: var(--cinnabar);
+  animation: voice-breath 1.6s ease-in-out infinite;
+}
+
+.voice-status.is-silent {
+  color: var(--pending-text);
+}
+
+.voice-status.is-silent::before {
+  background: var(--pending-text);
+}
+
+@keyframes voice-breath {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-status.is-hearing::before {
+    animation: none;
+  }
+}
+
 .voice-notice {
   margin: 8px 0 0;
   padding: 8px 10px;
