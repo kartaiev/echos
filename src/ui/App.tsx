@@ -34,6 +34,7 @@ import {
   loadMetronomeSettings,
   loadModeVariant,
   loadPitchSettings,
+  modeVariantWasChosen,
   saveCardProgress,
   saveIsonVoice,
   saveLanguage,
@@ -145,11 +146,15 @@ export function App() {
       savePitchSettings({ referencePitch, register });
     });
 
+  // Until a Mode (or "No Mode") is first chosen on this device, the setup line invites the choice.
+  const [modeWasChosen, setModeWasChosen] = useState(modeVariantWasChosen);
+
   /** Runs a command that may change the Mode Variant, then remembers whatever the session now has. */
   const actOnModeVariant = (command: () => void) =>
     act(() => {
       command();
       saveModeVariant(session.modeVariant());
+      setModeWasChosen(true);
     });
 
   const chooseModeVariant = (key: ModeVariantKey | null) =>
@@ -297,6 +302,7 @@ export function App() {
             open={panel === "setup"}
             onToggle={() => setPanel(panel === "setup" ? null : "setup")}
             modeVariant={modeVariant}
+            inviteMode={!modeWasChosen && modeVariant === null}
             ladder={ladder}
             pitch={pitch}
             settingsHref={VIEW_HASHES.settings}

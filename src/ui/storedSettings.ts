@@ -44,6 +44,14 @@ export const saveIsonVoice = (voice: IsonVoice) => save(ISON_VOICE_KEY, voice);
 /** null is saved when the student leaves the Mode Variant; it loads as no Mode Variant. */
 export const loadModeVariant = () => load(MODE_VARIANT_KEY, isModeVariantKey);
 export const saveModeVariant = (key: ModeVariantKey | null) => save(MODE_VARIANT_KEY, key);
+/** Whether a Mode (or "No Mode") was ever chosen on this device; where storage is unavailable, assume it was. */
+export const modeVariantWasChosen = () => {
+  try {
+    return localStorage.getItem(MODE_VARIANT_KEY) !== null;
+  } catch {
+    return true;
+  }
+};
 export const loadMetronomeSettings = (): MetronomeSettings | undefined => {
   const stored = load(METRONOME_KEY, isStoredMetronomeSettings);
   return stored && restoreMetronomeSettings(stored);
