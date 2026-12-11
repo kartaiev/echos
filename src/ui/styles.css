@@ -815,6 +815,14 @@ a {
   font-weight: 600;
 }
 
+/* On first open, under the Genus: what to do first, in the colour of things to tap. */
+.setup__invite {
+  color: var(--cinnabar);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
 /* Shown on a phone only, in place of the "Change" word: down while folded, up while open. */
 .setup__chevron {
   display: none;

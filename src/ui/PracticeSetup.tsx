@@ -11,6 +11,8 @@ interface PracticeSetupProps {
   open: boolean;
   onToggle: () => void;
   modeVariant: ModeVariantKey | null;
+  /** No Mode has been chosen on this device yet: the line under the Genus invites the choice. */
+  inviteMode: boolean;
   ladder: Ladder;
   pitch: PitchState;
   settingsHref: string;
@@ -56,6 +58,7 @@ export function PracticeSetup(props: PracticeSetupProps) {
         >
           <span className="setup__text">
             <span className="setup__title">{title}</span>
+            {props.inviteMode && !open && <span className="setup__invite">{t("setup.chooseMode")}</span>}
           </span>
           <span className="setup__action">{open ? t("setup.close") : t("setup.change")}</span>
           {/* On a phone the word gives way to a chevron, so the box still reads as something to open. */}
