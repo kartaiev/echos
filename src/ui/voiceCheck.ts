@@ -7,7 +7,24 @@ const SMOOTHING = 5;
 /** Readings without a pitch in a row (at 20 a second) before the voice counts as stopped. */
 const QUIET_READINGS = 4;
 
+/** No voice for this long, from the start or since the last note, and Voice Check says it hears nothing. */
+const SILENT_AFTER_MS = 6000;
+/** How often the silence is checked. */
+const SILENCE_CHECK_MS = 500;
+
 export type VoiceCheckProblem = "refused" | "unavailable";
+
+/**
+ * Where Voice Check stands while it is on, so the student always sees that it works: waiting for the microphone,
+ * listening for a first note, hearing the voice, or hearing nothing for a while.
+ */
+export type VoiceCheckState = "starting" | "listening" | "hearing" | "silent";
+
+/** The state once the microphone is open, from the time since it opened and since the last note (null: none yet). */
+export function listeningState(sinceOpenMs: number, sinceNoteMs: number | null): VoiceCheckState {
+  if ((sinceNoteMs ?? sinceOpenMs) >= SILENT_AFTER_MS) return "silent";
+  return sinceNoteMs === null ? "listening" : "hearing";
+}
 
 /**
  * Voice Check while `active`: listens to the microphone and reads the voice against the Ladder as it sounds now.
@@ -18,17 +35,31 @@ export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReadin
   const [problem, setProblem] = useState<VoiceCheckProblem | null>(null);
   /** The browser's own name for what went wrong, shown with the problem so a report from a phone says it. */
   const [problemName, setProblemName] = useState("");
+  const [state, setState] = useState<VoiceCheckState>("starting");
   const latestRead = useRef(read);
   latestRead.current = read;
 
   useEffect(() => {
     if (!active) return;
     setProblem(null);
+    setState("starting");
     let stopped = false;
     let stop = () => {};
+    let silenceTimer = 0;
+    let openedAt: number | null = null;
+    let lastNoteAt: number | null = null;
     const recent: number[] = [];
     let quiet = 0;
+    const checkSilence = () => {
+      if (openedAt === null) return;
+      const now = performance.now();
+      setState(listeningState(now - openedAt, lastNoteAt === null ? null : now - lastNoteAt));
+    };
     listenToVoice((hz) => {
+      if (hz !== null) {
+        lastNoteAt = performance.now();
+        setState("hearing");
+      }
       if (hz === null) {
         if (++quiet >= QUIET_READINGS && recent.length > 0) {
           recent.length = 0;
@@ -44,8 +75,11 @@ export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReadin
       setReading((shown) => (shown && next && sameReading(shown, next) ? shown : next));
     }).then(
       (listening) => {
-        if (stopped) listening.stop();
-        else stop = () => listening.stop();
+        if (stopped) return listening.stop();
+        stop = () => listening.stop();
+        openedAt = performance.now();
+        checkSilence();
+        silenceTimer = window.setInterval(checkSilence, SILENCE_CHECK_MS);
       },
       (error: unknown) => {
         if (stopped) return;
@@ -57,12 +91,13 @@ export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReadin
     );
     return () => {
       stopped = true;
+      window.clearInterval(silenceTimer);
       stop();
       setReading(null);
     };
   }, [active]);
 
-  return { reading, problem, problemName };
+  return { reading, problem, problemName, state };
 }
 
 /** Close enough that redrawing would not move anything the eye can see. */
