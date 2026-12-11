@@ -8,7 +8,7 @@ import {
   type TempoPresetId,
 } from "../core/practice/PracticeSession";
 import type { ModeVariantKey } from "../core/theory/modeVariants";
-import type { GenusId } from "../core/theory/tuningSystems";
+import type { AttractionId, GenusId } from "../core/theory/tuningSystems";
 import { chronosMs } from "../core/practice/metronomeSettings";
 import { degreeLabel, setLanguage, t, type Language } from "../i18n/translations";
 import { Ladder, useLadderLayout } from "./Ladder";
@@ -157,6 +157,31 @@ export function App() {
 
   const changeGenus = (genus: GenusId) => actOnModeVariant(() => session.setGenus(genus));
 
+  /*
+   * The setup panel stands over the Ladder, so the keys an Attraction moved are not seen as it changes: they flash
+   * once when the panel closes, so the student sees what moved.
+   */
+  const movedInSetup = useRef(new Set<string>());
+  const [strikes, setStrikes] = useState<{ degreeIds: string[]; n: number } | null>(null);
+  const setAttraction = (id: AttractionId, moria: number | null) =>
+    act(() => {
+      session.setAttraction(id, moria);
+      const { attractions, degrees } = session.ladder();
+      const attraction = attractions.find((a) => a.id === id)!;
+      for (const d of degrees)
+        if (d.name === attraction.degree && (attraction.octave === undefined || d.octave === attraction.octave))
+          movedInSetup.current.add(d.id);
+    });
+  const lastPanel = useRef(panel);
+  useEffect(() => {
+    if (lastPanel.current === "setup" && panel !== "setup" && movedInSetup.current.size > 0) {
+      const degreeIds = [...movedInSetup.current];
+      setStrikes((last) => ({ degreeIds, n: (last?.n ?? 0) + 1 }));
+    }
+    if (panel !== "setup") movedInSetup.current.clear();
+    lastPanel.current = panel;
+  }, [panel]);
+
   const changeIsonVoice = (change: Partial<IsonVoice>) =>
     act(() => {
       session.setIsonVoice(change);
@@ -277,7 +302,7 @@ export function App() {
             settingsHref={VIEW_HASHES.settings}
             onChooseModeVariant={chooseModeVariant}
             onChangeGenus={changeGenus}
-            onSetAttraction={(id, moria) => act(() => session.setAttraction(id, moria))}
+            onSetAttraction={setAttraction}
             fthoraActive={placing !== null || ladder.fthora !== null}
             onFthora={() => {
               // Placing a Fthora needs the Ladder in view.
@@ -344,6 +369,7 @@ export function App() {
               }
             }}
             soundLocked={soundLocked}
+            strikes={strikes}
             onSpace={toggleMetronome}
             choosing={placing !== null}
             onChoose={(id) => setPlacing({ step: "genus", degreeId: id })}

@@ -91,6 +91,8 @@ interface LadderProps {
   voice: VoiceReading | null;
   /** Whether the sound has not started yet, so a touch on a Degree is kept whole for the page (see below). */
   soundLocked: () => boolean;
+  /** Keys to flash once, as a tap does, each time `n` grows: Degrees that moved while the Ladder was out of sight. */
+  strikes?: { degreeIds: readonly string[]; n: number } | null;
 }
 
 /**
@@ -142,6 +144,18 @@ export function Ladder(props: LadderProps) {
   const keyboardWidth = oneSide
     ? steps * MIN_PX_PER_STEP + 2 * KEYBOARD_PAD_PX
     : (highestMoria - lowestMoria) * MIN_PX_PER_MORIA + 2 * KEYBOARD_PAD_PX;
+
+  /* Keys asked to flash; only a request made after the Ladder appeared, so coming back to the view flashes nothing. */
+  const { strikes } = props;
+  const handledStrikes = useRef(strikes?.n);
+  useEffect(() => {
+    if (!strikes || strikes.n === handledStrikes.current) return;
+    handledStrikes.current = strikes.n;
+    for (const id of strikes.degreeIds) {
+      const key = box.current?.querySelector<HTMLElement>(`.ladder__degree[data-degree="${CSS.escape(id)}"]`);
+      if (key) strike(key);
+    }
+  }, [strikes]);
 
   /*
    * The metronome is seen where the eyes already are: with each chronos a wide band flashes along the rail and the
