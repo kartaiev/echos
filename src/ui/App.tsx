@@ -158,8 +158,8 @@ export function App() {
   const changeGenus = (genus: GenusId) => actOnModeVariant(() => session.setGenus(genus));
 
   /*
-   * The setup panel stands over the Ladder, so an Attraction is first heard: switching one on, off or to another size
-   * plays the Degree it moves, as it sounds now. The keys it moved flash once when the panel closes and they are seen.
+   * The setup panel stands over the Ladder, so the keys an Attraction moved are not seen as it changes: they flash
+   * once when the panel closes, so the student sees what moved.
    */
   const movedInSetup = useRef(new Set<string>());
   const [strikes, setStrikes] = useState<{ degreeIds: string[]; n: number } | null>(null);
@@ -168,15 +168,9 @@ export function App() {
       session.setAttraction(id, moria);
       const { attractions, degrees } = session.ladder();
       const attraction = attractions.find((a) => a.id === id)!;
-      const moved = degrees.filter(
-        (d) => d.name === attraction.degree && (attraction.octave === undefined || d.octave === attraction.octave),
-      );
-      for (const d of moved) movedInSetup.current.add(d.id);
-      const heard = moved.find((d) => d.octave === 0) ?? moved[0];
-      if (heard) {
-        session.playDegree(heard.id);
-        sound.checkSoon();
-      }
+      for (const d of degrees)
+        if (d.name === attraction.degree && (attraction.octave === undefined || d.octave === attraction.octave))
+          movedInSetup.current.add(d.id);
     });
   const lastPanel = useRef(panel);
   useEffect(() => {
