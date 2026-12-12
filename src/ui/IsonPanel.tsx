@@ -37,9 +37,10 @@ export function IsonLane({ ison, degrees, voiceOpen, voicePanelId, onSetIson, on
         className="transport__more"
         aria-expanded={voiceOpen}
         aria-controls={voicePanelId}
+        aria-label={t("ison.volumeLabel")}
         onClick={onToggleVoice}
       >
-        {t("ison.voice")}
+        {t("ison.volume")}
       </button>
       {/* Only while the Ison sounds: an inert Stop would sit right above the metronome's button. */}
       {sounding && (
