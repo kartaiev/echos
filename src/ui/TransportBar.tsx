@@ -77,7 +77,7 @@ export function TransportBar(props: TransportBarProps) {
           </button>
         </p>
       )}
-      <div id={voiceId} className="transport__sheet" role="group" aria-label={t("ison.voice")} hidden={sheet !== "voice"}>
+      <div id={voiceId} className="transport__sheet" role="group" aria-label={t("ison.volumeLabel")} hidden={sheet !== "voice"}>
         <IsonVoicePanel ison={props.ison} onChangeVoice={props.onChangeVoice} />
       </div>
       <div id={tempoId} className="transport__sheet" role="group" aria-label={t("metronome.tempo")} hidden={sheet !== "tempo"}>
