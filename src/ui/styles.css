@@ -3069,3 +3069,9 @@ a {
     transition: none;
   }
 }
+
+/* Where a Fthora's stub would strike a moria number through, the number sits across the rail instead. */
+.ladder--vertical .ladder__interval.is-across {
+  transform: translate(calc(-100% - 8px), 50%);
+  text-align: right;
+}

@@ -66,3 +66,22 @@ function spreadApart(positions: readonly number[], gap: number): number[] {
   const last = spread.length - 1;
   return spread.map((q, i) => Math.min(Math.max(q, i * gap), 1 - (last - i) * gap));
 }
+
+/** Within this many moria of a Fthora's stub, a moria number beside the rail would be struck through by it. */
+export const STUB_CLEARANCE_MORIA = 4;
+
+/**
+ * Which side of the rail a moria number sits on: its usual side, unless a Fthora's stub (where a Degree stood before
+ * it) passes through it there and the other side is clearer.
+ */
+export function intervalSide(
+  moria: number,
+  stubs: readonly { moria: number; side: KeyPlace["side"] }[],
+  usual: KeyPlace["side"],
+): KeyPlace["side"] {
+  const clearance = (side: KeyPlace["side"]) =>
+    Math.min(Infinity, ...stubs.filter((stub) => stub.side === side).map((stub) => Math.abs(stub.moria - moria)));
+  const other = usual === "first" ? "second" : "first";
+  const here = clearance(usual);
+  return here < STUB_CLEARANCE_MORIA && clearance(other) > here ? other : usual;
+}
