@@ -309,7 +309,8 @@ export function App() {
             onChooseModeVariant={chooseModeVariant}
             onChangeGenus={changeGenus}
             onSetAttraction={setAttraction}
-            fthoraActive={placing !== null || ladder.fthora !== null}
+            // Pressed only while placing, so a tap on it always undoes what it shows; a placed Fthora is shown by its bar.
+            placingFthora={placing !== null}
             onFthora={() => {
               // Placing a Fthora needs the Ladder in view.
               setPanel(null);

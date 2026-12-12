@@ -20,8 +20,8 @@ interface PracticeSetupProps {
   onChangeGenus: (genus: GenusId) => void;
   /** Switch an Attraction on at one of its sizes, or off with null. */
   onSetAttraction: (id: AttractionId, moria: number | null) => void;
-  /** A Fthora is being placed or is on the Ladder. */
-  fthoraActive: boolean;
+  /** A Fthora is being placed: the button is pressed until it is placed or the placing is cancelled. */
+  placingFthora: boolean;
   onFthora: () => void;
   /** Voice Check: the microphone listens and the Ladder shows where the voice is. */
   listening: boolean;
@@ -65,7 +65,7 @@ export function PracticeSetup(props: PracticeSetupProps) {
           <span className="setup__chevron" aria-hidden="true" />
         </button>
         {/* Placing a Fthora starts here: then a Degree on the Ladder, then the Genus. */}
-        <button type="button" className="setup__fthora" aria-pressed={props.fthoraActive} onClick={props.onFthora}>
+        <button type="button" className="setup__fthora" aria-pressed={props.placingFthora} onClick={props.onFthora}>
           {t("fthora.button")}
         </button>
         {/* Voice Check is a microphone: the word took room the summary needs, and the sign says it plainly. */}
