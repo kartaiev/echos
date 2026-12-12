@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { logSound } from "../audio/soundLog";
 import type { Ladder as LadderModel, VoiceReading } from "../core/practice/PracticeSession";
 import { degreeLabel, t } from "../i18n/translations";
-import { placeKeys, type KeyPlace, type LadderSides } from "./ladderPlacement";
+import { intervalSide, placeKeys, type KeyPlace, type LadderSides } from "./ladderPlacement";
 import { fthoraGlyph, martyriaGlyphs } from "./martyriaGlyphs";
 
 /** How long a Degree must be held to count as a long press instead of a tap; the hold ring in styles.css matches it. */
@@ -122,6 +122,12 @@ export function Ladder(props: LadderProps) {
     ladder.drawingRange,
     sides,
   );
+  // A Fthora's stubs, so the moria numbers (right of the rail) can keep clear of them. On a keyboard the stubs stand
+  // across the row of numbers rather than along it, and the room above the rail is the keys', so there they stay put.
+  const stubs = horizontal
+    ? []
+    : ladder.degrees.flatMap((d, i) => (d.before === null ? [] : [{ moria: d.before, side: places[i]!.side }]));
+  const usualIntervalSide = "second";
   const steps = Math.max(1, ladder.degrees.length - 1);
   // How far inside the ladder its top and bottom keys stand, as shares of its height.
   const topRoom = 1 - Math.max(...places.map((p) => p.key));
@@ -549,7 +555,14 @@ export function Ladder(props: LadderProps) {
                 <span className={`ladder__ghost ${side}`} style={position(degree.before)} aria-hidden="true" />
               )}
               {degree.moriaToNext !== null && (
-                <span className="ladder__interval" style={position(degree.moria + degree.moriaToNext / 2)}>
+                <span
+                  className={
+                    intervalSide(degree.moria + degree.moriaToNext / 2, stubs, usualIntervalSide) === usualIntervalSide
+                      ? "ladder__interval"
+                      : "ladder__interval is-across"
+                  }
+                  style={position(degree.moria + degree.moriaToNext / 2)}
+                >
                   {degree.moriaToNext}
                 </span>
               )}

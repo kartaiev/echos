@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLadderSides, placeKeys } from "./ladderPlacement";
+import { intervalSide, isLadderSides, placeKeys } from "./ladderPlacement";
 
 // Hard Chromatic from low Ke: the tightest steps in the tables, 4 moria between Vou and Ga.
 const moria = [0, 10, 18, 24, 44, 48, 60, 72, 82, 90];
@@ -63,5 +63,24 @@ describe("Placing the keys of the Ladder", () => {
     expect(isLadderSides("one")).toBe(true);
     expect(isLadderSides("left")).toBe(false);
     expect(isLadderSides(null)).toBe(false);
+  });
+});
+
+describe("a moria number beside a Fthora's stubs", () => {
+  it("stays on its usual side when no stub is near it", () => {
+    expect(intervalSide(30, [{ moria: 40, side: "second" }], "second")).toBe("second");
+  });
+
+  it("moves across the rail when a stub would strike it through", () => {
+    expect(intervalSide(30, [{ moria: 32, side: "second" }], "second")).toBe("first");
+  });
+
+  it("ignores stubs on the other side", () => {
+    expect(intervalSide(30, [{ moria: 30, side: "first" }], "second")).toBe("second");
+  });
+
+  it("when both sides have a stub near it, keeps to the clearer one", () => {
+    expect(intervalSide(30, [{ moria: 31, side: "second" }, { moria: 33, side: "first" }], "second")).toBe("first");
+    expect(intervalSide(30, [{ moria: 33, side: "second" }, { moria: 31, side: "first" }], "second")).toBe("second");
   });
 });
