@@ -297,10 +297,11 @@ a {
 
 /*
  * Base and Dominant Degrees of the chosen Mode Variant, from loud to quiet: the Ison filled, the Base outlined in
- * cinnabar on a soft fill, the Dominant in a dashed cinnabar outline and its word.
+ * cinnabar on a soft fill, the Dominant in a double cinnabar outline and its word. Dashes are kept for where a
+ * Degree stood before the Fthora, so they mean one thing only.
  */
 .ladder__degree.is-dominant {
-  border: 2px dashed var(--cinnabar);
+  border: 4px double var(--cinnabar);
 }
 
 .ladder__degree.is-base {
