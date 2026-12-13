@@ -2601,15 +2601,33 @@ a {
   border-radius: 18px;
 }
 
-/* The metronome's group as knots, a bead for the first, the chronos sounding lit. */
+/*
+ * The metronome's group as knots on a short length of cord, a bead for the first, the chronos sounding lit. The
+ * cord runs past the end knots, so the row reads as a rope being counted, not as dots over the stop square.
+ */
 .transport__knots {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 14px;
+  padding-inline: 4px;
+}
+
+.transport__knots::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--knot);
 }
 
 .transport__knots i {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
