@@ -1451,15 +1451,32 @@ a {
   cursor: pointer;
 }
 
-/* The microphone: a square key with a drawn sign in the button's own colour. */
-.setup__voice {
+/* The microphone in the transport bar: a square key with a drawn sign, pressed while Voice Check listens. */
+.transport__voice {
   display: grid;
   place-items: center;
-  width: 52px;
+  flex: none;
+  width: 48px;
+  min-height: 48px;
   padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--cinnabar);
+  cursor: pointer;
 }
 
-.setup__voice svg {
+.transport__voice[aria-pressed="true"] {
+  border-color: var(--cinnabar);
+  background: var(--cinnabar-soft);
+}
+
+.transport__voice:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 2px;
+}
+
+.transport__voice svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -2315,11 +2332,6 @@ a {
   .setup__fthora {
     padding-inline: 10px;
   }
-
-  .setup__voice {
-    width: 48px;
-    padding: 0;
-  }
 }
 
 /*
@@ -3108,4 +3120,27 @@ a {
 
 .setup__intonation .secondary-button {
   flex: none;
+}
+
+@media (max-width: 360px) {
+  /* The microphone shares the metronome's lane: on the narrowest phones the lane draws in so the tempo stays whole. */
+  .transport__lane:has(.transport__voice) {
+    gap: 6px;
+  }
+
+  .transport__tempo {
+    padding-inline: 8px 28px;
+  }
+
+  .transport__tempo::after {
+    right: 10px;
+  }
+
+  .transport__voice {
+    width: 44px;
+  }
+
+  .transport__beat {
+    width: 68px;
+  }
 }

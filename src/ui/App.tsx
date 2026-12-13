@@ -318,8 +318,6 @@ export function App() {
               setPanel(null);
               setPlacing(placing ? null : { step: "degree" });
             }}
-            listening={listening && voice.problem === null}
-            onListen={() => setListening(!(listening && voice.problem === null))}
           />
           {listening && voice.problem && (
             <p className="voice-notice" role="status">
@@ -399,6 +397,8 @@ export function App() {
             onStopMetronome={() => act(() => session.stopMetronome())}
             onChangeMetronome={changeMetronome}
             onChoosePreset={chooseTempoPreset}
+            listening={listening && voice.problem === null}
+            onListen={() => setListening(!(listening && voice.problem === null))}
             sheet={panel === "voice" || panel === "tempo" ? panel : null}
             onSheet={setPanel}
           />
