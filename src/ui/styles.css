@@ -3084,3 +3084,28 @@ a {
   transform: translate(calc(-100% - 8px), 50%);
   text-align: right;
 }
+
+/* The chosen Mode's Intonation in the setup panel: its syllables, then the button that sings them. */
+.setup__intonation {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.setup__intonation .setup__label {
+  flex: none;
+}
+
+/* The syllables are one word sung: never broken at their hyphens. */
+.setup__intonation-text {
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.setup__intonation-text.is-playing {
+  color: var(--cinnabar);
+}
+
+.setup__intonation .secondary-button {
+  flex: none;
+}

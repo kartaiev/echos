@@ -307,6 +307,8 @@ export function App() {
             pitch={pitch}
             settingsHref={VIEW_HASHES.settings}
             onChooseModeVariant={chooseModeVariant}
+            intonation={modeVariant && session.describeModeVariant(modeVariant).intonation}
+            onPlayIntonation={() => (modeVariant ? session.playIntonation(modeVariant) : null)}
             onChangeGenus={changeGenus}
             onSetAttraction={setAttraction}
             // Pressed only while placing, so a tap on it always undoes what it shows; a placed Fthora is shown by its bar.

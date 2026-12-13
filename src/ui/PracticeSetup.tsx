@@ -1,8 +1,9 @@
-import { useId } from "react";
-import type { AttractionState, Ladder, PitchState } from "../core/practice/PracticeSession";
-import type { ModeVariantKey } from "../core/theory/modeVariants";
+import { useEffect, useId, useRef, useState } from "react";
+import type { AttractionState, Ladder, PitchState, PlayedIntonation } from "../core/practice/PracticeSession";
+import type { Intonation, ModeVariantKey } from "../core/theory/modeVariants";
 import { GENUS_IDS, type AttractionId, type GenusId } from "../core/theory/tuningSystems";
 import { noteLabel, t } from "../i18n/translations";
+import { intonationText } from "./intonationText";
 import { ModePicker } from "./ModePicker";
 import { Segmented } from "./Segmented";
 
@@ -17,6 +18,9 @@ interface PracticeSetupProps {
   pitch: PitchState;
   settingsHref: string;
   onChooseModeVariant: (key: ModeVariantKey | null) => void;
+  /** The chosen Mode Variant's Intonation, sung before practice; null with no Mode, or where the source gives none. */
+  intonation: Intonation | null;
+  onPlayIntonation: () => PlayedIntonation | null;
   onChangeGenus: (genus: GenusId) => void;
   /** Switch an Attraction on at one of its sizes, or off with null. */
   onSetAttraction: (id: AttractionId, moria: number | null) => void;
@@ -39,6 +43,17 @@ export function PracticeSetup(props: PracticeSetupProps) {
   const { modeVariant, ladder, pitch } = props;
   const { open } = props;
   const panelId = useId();
+  // The Intonation's text is highlighted while it sounds, as on its Mode's card.
+  const [intonationPlaying, setIntonationPlaying] = useState(false);
+  const intonationTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(intonationTimer.current), []);
+  function playIntonation() {
+    const played = props.onPlayIntonation();
+    if (!played) return;
+    window.clearTimeout(intonationTimer.current);
+    setIntonationPlaying(true);
+    intonationTimer.current = window.setTimeout(() => setIntonationPlaying(false), played.durationMs);
+  }
   // Only the Mode and its Melos: its Genus and the pitch of Ni are theory the singer knows, and the line is kept
   // short for the Ladder. With no Mode, the Genus chosen is all there is to name.
   const title = modeVariant
@@ -86,6 +101,21 @@ export function PracticeSetup(props: PracticeSetupProps) {
 
       <div id={panelId} className="setup__panel" hidden={!open}>
         <ModePicker choice={modeVariant} onChoose={props.onChooseModeVariant} onLeave={() => props.onChooseModeVariant(null)} />
+        {props.intonation && (
+          // The warm-up before practice: the Mode is just chosen, so its Intonation is sung here, not on the Modes page.
+          <div className="setup__row setup__intonation">
+            <span className="setup__text">
+              <span className="setup__label">{t("modes.intonation")}</span>
+              <span className={"setup__intonation-text" + (intonationPlaying ? " is-playing" : "")}>
+                {intonationText(props.intonation)}
+              </span>
+            </span>
+            {/* "Play" beside the word "Intonation": the long label wrapped the syllables on a small phone. */}
+            <button type="button" className="secondary-button" aria-label={t("modes.playIntonation")} onClick={playIntonation}>
+              {t("setup.playIntonation")}
+            </button>
+          </div>
+        )}
         {!modeVariant && (
           // The Mode Variant sets the Genus; "No Mode" brings back the Genus buttons.
           <Segmented
