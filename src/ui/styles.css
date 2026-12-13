@@ -3144,3 +3144,15 @@ a {
     width: 68px;
   }
 }
+
+/*
+ * An upright ladder too tall for a short phone scrolls in its own strip, between the setup line and the bar. Its
+ * ends fade, so a key cut by the edge reads as more to scroll to, not as a key lost under the bar.
+ */
+.ladder-strip--vertical[data-scrolls] {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 28px), transparent);
+}
