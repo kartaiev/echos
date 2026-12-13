@@ -176,3 +176,47 @@ describe("Days and order", () => {
     expect([...out].sort()).toEqual(CARDS);
   });
 });
+
+describe("Card Review: taking back the last answer", () => {
+  const TODAY = "2026-12-13";
+
+  it("brings the Card back as it was, after a mis-tapped Remembered", () => {
+    const review = startReview({ cards: CARDS, progress: {}, today: TODAY, order: inOrder });
+    const before = review.progress();
+    review.answer("remembered");
+    expect(review.lastAnswer()).toEqual({ card: "a", grade: "remembered" });
+
+    review.undo();
+
+    expect(review.current()).toBe("a");
+    expect(review.left()).toBe(CARDS.length);
+    expect(review.progress()).toEqual(before);
+    expect(review.lastAnswer()).toBeNull();
+  });
+
+  it("takes a Forgot back out of the queue, and restores the progress the Card had", () => {
+    const progress: Record<string, CardProgress> = { a: { box: 2, due: TODAY } };
+    const review = startReview({ cards: ["a"], progress, today: TODAY, order: inOrder });
+    review.answer("forgot");
+    expect(review.progress().a).toEqual({ box: 0, due: TODAY });
+
+    review.undo();
+
+    expect(review.progress().a).toEqual({ box: 2, due: TODAY });
+    expect(review.left()).toBe(1);
+    review.answer("remembered");
+    expect(review.current()).toBeNull();
+  });
+
+  it("takes back only the last answer", () => {
+    const review = startReview({ cards: CARDS, progress: {}, today: TODAY, order: inOrder });
+    review.answer("remembered");
+    review.answer("forgot");
+
+    review.undo();
+    review.undo();
+
+    expect(review.current()).toBe("b");
+    expect(review.progress().a?.box).toBe(1);
+  });
+});
