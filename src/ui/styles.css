@@ -3161,3 +3161,19 @@ a {
   -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 28px), transparent);
 }
+
+/*
+ * A phone held sideways: the stems were too short for the moria numbers, which sat under the lower keys. Longer
+ * stems and a little shorter keys leave a band below the cord, the same height as before, where every number shows.
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ladder--horizontal {
+    --key-height: 65px;
+    --stem: 13px;
+  }
+
+  .ladder--horizontal .ladder__interval {
+    top: calc(50% + 1px);
+    line-height: 1;
+  }
+}
