@@ -105,6 +105,8 @@ export function App() {
   const [ladderSides, setLadderSides] = useState<LadderSides>(() => loadLadderSides() ?? "both");
   // The hold is the one gesture the Ladder cannot show, so it is written above it until the student has used it.
   const [isonHeld, setIsonHeld] = useState(loadIsonHeld);
+  // Its line stays until the next start, the words fading once the hold is used, so the Ladder below does not jump.
+  const [hintLine] = useState(() => !isonHeld);
   const pitch = session.pitchSettings();
   const ison = session.ison();
   const ladder = session.ladder();
@@ -352,10 +354,10 @@ export function App() {
               {t(`voice.status.${voice.state}`)}
             </p>
           ) : (
-            !isonHeld &&
+            hintLine &&
             placing === null && (
               // Screen readers have the full hint on the Ladder itself.
-              <p className="ladder-hint" aria-hidden="true">
+              <p className={"ladder-hint" + (isonHeld ? " is-done" : "")} aria-hidden="true">
                 {t("ladder.holdHint")}
               </p>
             )

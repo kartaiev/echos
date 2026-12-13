@@ -848,6 +848,12 @@ a {
   font-size: 0.85rem;
   line-height: 1.35;
   text-wrap: balance;
+  transition: opacity 0.6s;
+}
+
+/* The hold has been used: the words go, their line stays until the next start, so the Ladder does not move. */
+.ladder-hint.is-done {
+  opacity: 0;
 }
 
 .setup__action,
