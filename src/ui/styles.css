@@ -1713,6 +1713,15 @@ a {
     --stem: 7px;
     height: 160px;
   }
+
+  /* A smaller Martyria leaves the name and its "Dominant" or "Base" mark clear of the key's edges. */
+  .ladder--horizontal .ladder__degree {
+    padding-inline: 10px;
+  }
+
+  .ladder--horizontal .ladder__martyria {
+    font-size: 1.3rem;
+  }
 }
 
 /*
