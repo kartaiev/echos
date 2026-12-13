@@ -57,22 +57,26 @@ function melosNames(melos: readonly MelosId[]): string {
   return new Intl.ListFormat(currentLanguage(), { type: "conjunction" }).format(melos.map((m) => t(`melos.${m}`)));
 }
 
-function IntonationRow({ intonation, playing }: { intonation: Intonation; playing: boolean }) {
+/**
+ * The Intonation's syllables and a quiet way to hear them, on one line: the card's one strong action stays
+ * Practise, so the page is not a wall of buttons.
+ */
+function IntonationRow(props: { intonation: Intonation; playing: boolean; name: string; onPlay: () => void }) {
   return (
     <>
       <dt>{t("modes.intonation")}</dt>
-      <dd>
-        <span className={"mode-card__intonation" + (playing ? " is-playing" : "")}>{intonationText(intonation)}</span>
+      <dd className="mode-card__intonation-row">
+        <span className={"mode-card__intonation" + (props.playing ? " is-playing" : "")}>{intonationText(props.intonation)}</span>
+        <button
+          type="button"
+          className="mode-card__play"
+          aria-label={`${t("modes.playIntonation")}: ${props.name}`}
+          onClick={props.onPlay}
+        >
+          {t("setup.playIntonation")}
+        </button>
       </dd>
     </>
-  );
-}
-
-function PlayIntonationButton({ name, onClick }: { name: string; onClick: () => void }) {
-  return (
-    <button type="button" className="secondary-button" aria-label={`${t("modes.playIntonation")}: ${name}`} onClick={onClick}>
-      {t("modes.playIntonation")}
-    </button>
   );
 }
 
@@ -118,14 +122,13 @@ export function ModesPage({ describe, onPlayIntonation, onPractise }: ModesPageP
                   <div className="mode-card__variant">
                     <h4>{melosNames(shared.melos)}</h4>
                     <dl>
-                      <IntonationRow intonation={shared.intonation} playing={playingKey === keyOf(sharedKey)} />
-                    </dl>
-                    <div className="mode-card__actions">
-                      <PlayIntonationButton
+                      <IntonationRow
+                        intonation={shared.intonation}
+                        playing={playingKey === keyOf(sharedKey)}
                         name={`${t(`mode.${mode}`)}, ${melosNames(shared.melos)}`}
-                        onClick={() => playIntonation(sharedKey)}
+                        onPlay={() => playIntonation(sharedKey)}
                       />
-                    </div>
+                    </dl>
                   </div>
                 )}
                 {layout.blocks.map(({ melos: melosOfBlock, variant, showsIntonation }) => {
@@ -156,13 +159,19 @@ export function ModesPage({ describe, onPlayIntonation, onPractise }: ModesPageP
                           )}
                         </dd>
                         {/* No row at all where the Intonation is not known yet, or is shown once above. */}
-                        {intonation && <IntonationRow intonation={intonation} playing={playingKey === keyOf(key)} />}
+                        {intonation && (
+                          <IntonationRow
+                            intonation={intonation}
+                            playing={playingKey === keyOf(key)}
+                            name={variantName}
+                            onPlay={() => playIntonation(key)}
+                          />
+                        )}
                       </dl>
                       <div className="mode-card__actions">
-                        {intonation && <PlayIntonationButton name={variantName} onClick={() => playIntonation(key)} />}
                         <button
                           type="button"
-                          className="primary-button"
+                          className="secondary-button"
                           aria-label={`${t("modes.practise")}: ${variantName}`}
                           onClick={() => onPractise(key)}
                         >

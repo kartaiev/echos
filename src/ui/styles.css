@@ -3259,3 +3259,38 @@ a {
     min-width: 0;
   }
 }
+
+/*
+ * The Modes page: Practise is each block's one action, an outline; the Intonation is heard from a quiet button on
+ * its own line, in the ink of the text, so sixteen blocks do not read as a wall of cinnabar.
+ */
+.mode-card dt:has(+ .mode-card__intonation-row) {
+  align-self: center;
+}
+
+.mode-card__intonation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-card__play {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-card__play:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 2px;
+}
