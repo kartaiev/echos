@@ -105,6 +105,9 @@ export function App() {
   const [ladderSides, setLadderSides] = useState<LadderSides>(() => loadLadderSides() ?? "both");
   // The hold is the one gesture the Ladder cannot show, so it is written above it until the student has used it.
   const [isonHeld, setIsonHeld] = useState(loadIsonHeld);
+  // Once the hold is used the words fade, but their line stays while the Ladder is under the thumb, so it does not
+  // jump; it goes when the student leaves the practice view, where nothing on the Ladder is being touched.
+  const [hintLine, setHintLine] = useState(() => !isonHeld);
   const pitch = session.pitchSettings();
   const ison = session.ison();
   const ladder = session.ladder();
@@ -122,6 +125,9 @@ export function App() {
   // One panel at a time: the setup choices or a transport sheet, so two never stack over the Ladder.
   const [panel, setPanel] = useState<"setup" | Sheet | null>(null);
   useEffect(() => setPanel(null), [view]);
+  useEffect(() => {
+    if (view !== "practice" && isonHeld) setHintLine(false);
+  }, [view, isonHeld]);
   const voice = useVoiceCheck(listening && view === "practice", (hz) => session.readVoice(hz));
   useWakeLock(somethingSounds || (listening && view === "practice"));
   const sound = useSoundHeld(somethingSounds, () => session.soundIsHeld());
@@ -352,10 +358,10 @@ export function App() {
               {t(`voice.status.${voice.state}`)}
             </p>
           ) : (
-            !isonHeld &&
+            hintLine &&
             placing === null && (
               // Screen readers have the full hint on the Ladder itself.
-              <p className="ladder-hint" aria-hidden="true">
+              <p className={"ladder-hint" + (isonHeld ? " is-done" : "")} aria-hidden="true">
                 {t("ladder.holdHint")}
               </p>
             )
