@@ -1303,6 +1303,25 @@ a {
   border-color: var(--cinnabar);
 }
 
+/* Outside Greek, each Greek numeral has its Mode under it in the app's language, small and quiet. */
+.mode-jump button:has(.mode-jump__ordinal) {
+  display: grid;
+  place-content: center;
+  gap: 1px;
+  min-height: 46px;
+  line-height: 1.15;
+}
+
+.mode-jump__ordinal {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.mode-jump button[aria-current] .mode-jump__ordinal {
+  color: inherit;
+}
+
 @media (min-width: 480px) {
   .mode-jump {
     grid-template-columns: repeat(8, 1fr);
@@ -1320,7 +1339,7 @@ a {
 
 /* The card a jump lands on keeps its heading clear of the jump block. */
 .mode-card {
-  scroll-margin-top: 112px;
+  scroll-margin-top: 124px;
 }
 
 .mode-card h3:focus {
