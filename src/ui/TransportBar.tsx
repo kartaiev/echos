@@ -125,8 +125,9 @@ export function TransportBar(props: TransportBarProps) {
         onStop={props.onStopMetronome}
         onToggleTempo={() => toggle("tempo")}
         beside={
-          // Voice Check is used while singing, so it sits under the thumb with the Ison and the metronome. It is a
-          // drawn microphone: the word would take room the tempo needs, and the sign says it plainly.
+          // Voice Check is used while singing, so it sits under the thumb with the Ison and the metronome, ahead of
+          // the metronome's own two buttons so they stay side by side. It is a drawn microphone: the word would take
+          // room the tempo needs, and the sign says it plainly.
           <button
             type="button"
             className="transport__voice"

@@ -32,7 +32,7 @@ interface MetronomeLaneProps {
   onStart: () => void;
   onStop: () => void;
   onToggleTempo: () => void;
-  /** Another control of the transport bar that shares this lane, set just before the start button. */
+  /** Another control of the transport bar that shares this lane, set first, so the tempo and its start button stay together. */
   beside?: ReactNode;
 }
 
@@ -48,6 +48,7 @@ export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onSta
 
   return (
     <div className={"transport__lane" + (running ? " is-active" : "")}>
+      {beside}
       <button
         type="button"
         className="transport__more transport__tempo"
@@ -58,7 +59,6 @@ export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onSta
         <span className="transport__tempo-name">{caption}</span>
         <span className="transport__tempo-value">{t("metronome.cpm", { n: cpm })}</span>
       </button>
-      {beside}
       <button
         type="button"
         className={"transport__beat" + (running ? " is-running" : "") + (grouped && count === 1 ? " is-accent" : "")}
