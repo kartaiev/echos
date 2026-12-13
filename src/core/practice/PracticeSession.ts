@@ -91,6 +91,39 @@ export interface PracticeSessionOptions {
   modeVariant?: ModeVariantKey;
   /** Tempo and grouping restored from the device; restoring them makes no sound. */
   metronome?: MetronomeSettings;
+  /** The Genus, Attractions and Fthores restored from the device; whatever no longer fits is left off. */
+  ladder?: LadderState;
+}
+
+/**
+ * What the student set on the Ladder beyond the Mode Variant, as kept on the device: the Genus chosen by hand, the
+ * Attractions switched on, and the Fthores in the order placed, each by the key it stands on and its sign.
+ */
+export interface LadderState {
+  genus: GenusId;
+  attractions: Partial<Record<AttractionId, number>>;
+  fthores: { key: number; sign: FthoraSign }[];
+  /** False while the last Fthora is set aside, to hear the Scale before it. */
+  lastShown: boolean;
+}
+
+/** A Ladder state in the right shape; the session itself checks that its Attractions and Fthores still fit. */
+export function isLadderState(value: unknown): value is LadderState {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    (GENUS_IDS as readonly unknown[]).includes(v.genus) &&
+    typeof v.attractions === "object" &&
+    v.attractions !== null &&
+    !Array.isArray(v.attractions) &&
+    Object.values(v.attractions).every((m) => typeof m === "number") &&
+    Array.isArray(v.fthores) &&
+    v.fthores.every(
+      (f: unknown) =>
+        typeof f === "object" && f !== null && Number.isInteger((f as { key: unknown }).key) && typeof (f as { sign: unknown }).sign === "string",
+    ) &&
+    typeof v.lastShown === "boolean"
+  );
 }
 
 export interface LadderDegree extends Omit<ScaleDegree, "frequency"> {
@@ -236,6 +269,7 @@ export function createPracticeSession({
   isonVoice = DEFAULT_ISON_VOICE,
   modeVariant,
   metronome = DEFAULT_METRONOME_SETTINGS,
+  ladder,
 }: PracticeSessionOptions) {
   const tuningSystem = PMC_1881;
   let chosenVariant: ModeVariantKey | null = modeVariant ?? null;
@@ -470,6 +504,39 @@ export function createPracticeSession({
     else ison = { ...ison, degreeId: key.id };
   }
 
+  /** Place a Fthora on a key of the Ladder, by its sign; throws where the key cannot take it. */
+  function placeFthoraOn(key: number, sign: FthoraSign) {
+    if (replacesLast(key)) fthores = fthores.slice(0, -1);
+    lastShown = true;
+    const on = scaleAfter(fthores.length);
+    const here = on.degrees[key - on.lowestKey];
+    const choice = here && choicesOn(on, key).find((c) => c.sign === sign);
+    if (!here || !choice) throw new Error(`No Fthora ${sign} on key ${key}`);
+    fthores = [...fthores, { key, position: choice.position, placedOn: here.id, genus: choice.genus, sign }];
+  }
+
+  /**
+   * Set the Ladder as it was left: the Genus (unless a Mode Variant gives it), the Attractions whose size its
+   * source still gives, and the Fthores in their order, up to the first that no longer fits.
+   */
+  function restoreLadder(state: LadderState) {
+    if (!chosenVariant) genus = state.genus;
+    const sizes = new Map<AttractionId, number[]>();
+    for (const { value } of tuningSystem.attractions) sizes.set(value.id, [...(sizes.get(value.id) ?? []), ...value.sizes]);
+    for (const [id, moria] of Object.entries(state.attractions) as [AttractionId, number][])
+      if (sizes.get(id)?.includes(moria)) activeAttractions.set(id, moria);
+    for (const { key, sign } of state.fthores) {
+      try {
+        placeFthoraOn(key, sign);
+      } catch {
+        break;
+      }
+    }
+    lastShown = state.lastShown || fthores.length === 0;
+    rebuildScale();
+  }
+  if (ladder) restoreLadder(ladder);
+
   const allPositions = GENUS_IDS.flatMap((g) => buildScaleIn(g).map((d) => d.moria));
   const genusRange: DrawingRange = { lowestMoria: Math.min(...allPositions), highestMoria: Math.max(...allPositions) };
   /** The range of every Genus, widened only as far as a shown Fthora moves the Scale (or its ghosts) beyond it. */
@@ -583,14 +650,7 @@ export function createPracticeSession({
      * sounding Ison stays on its key.
      */
     placeFthora(id: string, sign: FthoraSign) {
-      const key = keyOf(id);
-      if (replacesLast(key)) fthores = fthores.slice(0, -1);
-      lastShown = true;
-      const on = scaleAfter(fthores.length);
-      const choice = choicesOn(on, key).find((c) => c.sign === sign);
-      if (!choice) throw new Error(`No Fthora ${sign} on ${id}`);
-      const placedOn = on.degrees[key - on.lowestKey]!.id;
-      fthores = [...fthores, { key, position: choice.position, placedOn, genus: choice.genus, sign }];
+      placeFthoraOn(keyOf(id), sign);
       rebuildScale();
     },
     /**
@@ -644,6 +704,15 @@ export function createPracticeSession({
     },
     modeVariant(): ModeVariantKey | null {
       return chosenVariant && { ...chosenVariant };
+    },
+    /** The Genus, Attractions and Fthores as set now, to keep on the device. */
+    ladderState(): LadderState {
+      return {
+        genus,
+        attractions: Object.fromEntries(activeAttractions),
+        fthores: fthores.map(({ key, sign }) => ({ key, sign })),
+        lastShown,
+      };
     },
     playDegree(degreeId: string) {
       singDegree(findDegree(degreeId).frequency);
