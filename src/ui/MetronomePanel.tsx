@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { MetronomeSettings, MetronomeState, TempoPreset, TempoPresetId } from "../core/practice/PracticeSession";
 import { GROUPINGS, MAX_CHRONOI_PER_MINUTE, MIN_CHRONOI_PER_MINUTE } from "../core/practice/metronomeSettings";
 import { t } from "../i18n/translations";
@@ -32,13 +32,15 @@ interface MetronomeLaneProps {
   onStart: () => void;
   onStop: () => void;
   onToggleTempo: () => void;
+  /** Another control of the transport bar that shares this lane, set just before the start button. */
+  beside?: ReactNode;
 }
 
 /**
  * The metronome in the transport bar: the tempo, which opens the tempo choices, and one button that starts it and,
  * while it runs, shows the chronos and stops it. The beat itself is drawn on the Ladder.
  */
-export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onStart, onStop, onToggleTempo }: MetronomeLaneProps) {
+export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onStart, onStop, onToggleTempo, beside }: MetronomeLaneProps) {
   const { chronoiPerMinute: cpm, tempoPreset, running, grouping } = metronome;
   // Not grouped, no chronos is the first of a group: no accent and no count to show.
   const grouped = grouping > 1;
@@ -56,6 +58,7 @@ export function MetronomeLane({ metronome, count, tempoOpen, tempoPanelId, onSta
         <span className="transport__tempo-name">{caption}</span>
         <span className="transport__tempo-value">{t("metronome.cpm", { n: cpm })}</span>
       </button>
+      {beside}
       <button
         type="button"
         className={"transport__beat" + (running ? " is-running" : "") + (grouped && count === 1 ? " is-accent" : "")}

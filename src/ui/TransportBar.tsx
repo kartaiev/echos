@@ -28,6 +28,9 @@ interface TransportBarProps {
   onStopMetronome: () => void;
   onChangeMetronome: (change: Partial<MetronomeSettings>) => void;
   onChoosePreset: (id: TempoPresetId) => void;
+  /** Voice Check: the microphone listens and the Ladder shows where the voice is. */
+  listening: boolean;
+  onListen: () => void;
   /** The sheet that is open, if any; the practice screen keeps one panel open at a time. */
   sheet: Sheet | null;
   onSheet: (sheet: Sheet | null) => void;
@@ -105,6 +108,23 @@ export function TransportBar(props: TransportBarProps) {
         onStart={props.onStartMetronome}
         onStop={props.onStopMetronome}
         onToggleTempo={() => toggle("tempo")}
+        beside={
+          // Voice Check is used while singing, so it sits under the thumb with the Ison and the metronome. It is a
+          // drawn microphone: the word would take room the tempo needs, and the sign says it plainly.
+          <button
+            type="button"
+            className="transport__voice"
+            aria-label={t("voice.listen")}
+            title={t("voice.listen")}
+            aria-pressed={props.listening}
+            onClick={props.onListen}
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+            </svg>
+          </button>
+        }
       />
     </section>
   );

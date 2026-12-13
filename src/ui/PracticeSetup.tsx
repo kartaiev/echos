@@ -27,9 +27,6 @@ interface PracticeSetupProps {
   /** A Fthora is being placed: the button is pressed until it is placed or the placing is cancelled. */
   placingFthora: boolean;
   onFthora: () => void;
-  /** Voice Check: the microphone listens and the Ladder shows where the voice is. */
-  listening: boolean;
-  onListen: () => void;
 }
 
 /**
@@ -82,20 +79,6 @@ export function PracticeSetup(props: PracticeSetupProps) {
         {/* Placing a Fthora starts here: then a Degree on the Ladder, then the Genus. */}
         <button type="button" className="setup__fthora" aria-pressed={props.placingFthora} onClick={props.onFthora}>
           {t("fthora.button")}
-        </button>
-        {/* Voice Check is a microphone: the word took room the summary needs, and the sign says it plainly. */}
-        <button
-          type="button"
-          className="setup__fthora setup__voice"
-          aria-label={t("voice.listen")}
-          title={t("voice.listen")}
-          aria-pressed={props.listening}
-          onClick={props.onListen}
-        >
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-            <rect x="9" y="3" width="6" height="11" rx="3" />
-            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-          </svg>
         </button>
       </div>
 
