@@ -17,6 +17,8 @@ const MOVE_TOLERANCE_PX = 10;
  * screen is narrower, the keyboard scrolls inside its own strip.
  */
 const MIN_PX_PER_MORIA = 4.6;
+/** The upright ladder's keys are never shorter than a thumb's tap; where the screen is shorter, the ladder scrolls. */
+const MIN_KEY_PX = 44;
 /** Keys on one side stand at equal steps; the keyboard is never narrower than this many pixels a step. */
 const MIN_PX_PER_STEP = 54;
 /** Room at both ends of the keyboard for half a key. */
@@ -329,12 +331,15 @@ export function Ladder(props: LadderProps) {
    * The upright ladder fits the screen when it can: from 16px under the setup line (or the hint) to 24px above the
    * transport bar, whatever the Mode's range and the phone's safe areas. The height is solved for the keys' own size
    * (it follows the height) and where the end keys stand. Where that would make the keys too small to tap, the ladder
-   * keeps a usable height and the page scrolls. Run after every render, so a hint that comes or goes is followed; it
-   * sets a style, not state, so it cannot loop. Open panels and sheets are left out, so opening one does not resize it.
+   * keeps keys of a thumb's size and scrolls in its own strip between the setup line and the bar, opened on the
+   * Ison, else the Base. Run after every render, so a hint that comes or goes is followed; it sets a style, not
+   * state, so it cannot loop. Open panels and sheets are left out, so opening one does not resize it.
    */
+  const centredOn = useRef<string | null>(null);
   useLayoutEffect(() => {
     const el = box.current;
-    if (horizontal || !el) return;
+    const scroller = strip.current;
+    if (horizontal || !el || !scroller) return;
     const fit = () => {
       const top = document.querySelector(".setup__top");
       const hint = document.querySelector<HTMLElement>(".ladder-hint");
@@ -352,9 +357,25 @@ export function Ladder(props: LadderProps) {
       const inner = 1 - topRoom - bottomRoom;
       let height = room;
       for (let i = 0; i < 6; i++) height = (room - keyHeight(height)) / inner / (boxHeight(height) / height);
-      // Keys under about 34px are hard to tap: below that the ladder stops shrinking and the page scrolls.
-      const smallest = oneSide ? 0 : ((34 + 4) * span) / 16;
-      el.style.setProperty("--ladder-height", `${Math.round(Math.min(900, Math.max(smallest, 300, height)))}px`);
+      // Keys under 44px are hard to hit with a thumb: below that the ladder stops shrinking and scrolls in its strip.
+      const smallest = oneSide ? 0 : ((MIN_KEY_PX + 4) * span) / 16;
+      const ladderHeight = Math.round(Math.min(900, Math.max(smallest, 300, height)));
+      el.style.setProperty("--ladder-height", `${ladderHeight}px`);
+      const scrolls = ladderHeight > height + 1;
+      // The strip holds the ladder's own margins too: it runs from the hint's line down to the bar.
+      scroller.style.height = scrolls ? `${Math.max(200, Math.floor(room + 16 + 24))}px` : "";
+      scroller.toggleAttribute("data-scrolls", scrolls);
+      // A new Ison or Base out of view is scrolled to the middle; one already in view is left where the eye is.
+      if (scrolls && centredOn.current !== focusId) {
+        const key = scroller.querySelector<HTMLElement>(`[data-degree="${CSS.escape(focusId)}"]`);
+        if (key) {
+          const top = key.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+          if (top < 0 || top + key.offsetHeight > scroller.clientHeight)
+            scroller.scrollTop += top - (scroller.clientHeight - key.offsetHeight) / 2;
+          centredOn.current = focusId;
+        }
+      }
+      if (!scrolls) centredOn.current = null;
     };
     fit();
     window.addEventListener("resize", fit);
