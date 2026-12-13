@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MODE_IDS, type ModeId } from "../core/theory/modeVariants";
-import { t } from "../i18n/translations";
+import { currentLanguage, t } from "../i18n/translations";
 
 /** The id of a Mode's card, so that the jump block can reach it. */
 export const modeAnchor = (mode: ModeId) => `mode-${mode}`;
@@ -42,6 +42,8 @@ function useModeInView(): ModeId | null {
  */
 export function ModeJump() {
   const inView = useModeInView();
+  // The Greek numerals are how chanters name the Modes; outside Greek each also says its Mode in the app's language.
+  const ordinals = currentLanguage() !== "el";
 
   function jump(mode: ModeId) {
     const card = document.getElementById(modeAnchor(mode));
@@ -56,13 +58,13 @@ export function ModeJump() {
         <button
           key={mode}
           type="button"
-          lang="el"
           className={i === 4 ? "mode-jump__plagal" : undefined}
           aria-label={t(`mode.${mode}`)}
           aria-current={inView === mode ? "location" : undefined}
           onClick={() => jump(mode)}
         >
-          {t(`jump.${mode}`)}
+          <span lang="el">{t(`jump.${mode}`)}</span>
+          {ordinals && <span className="mode-jump__ordinal">{t(`jump.ordinal.${mode}`)}</span>}
         </button>
       ))}
     </nav>
