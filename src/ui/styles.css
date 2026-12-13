@@ -1749,8 +1749,8 @@ a {
 .ladder--vertical.ladder--one-side {
   --rail-x: 36px;
   --keys-x: 96px;
-  /* Never so short that a key is under about 34px: a small phone scrolls a little instead. */
-  --one-height: max(var(--ladder-height), var(--steps) * 40px);
+  /* Never so short that a key is under 44px (50px a step, ONE_SIDE_STEP_PX in Ladder.tsx): the strip scrolls instead. */
+  --one-height: max(var(--ladder-height), var(--steps) * 50px);
   height: var(--one-height);
 }
 
@@ -3150,7 +3150,12 @@ a {
  * ends fade, so a key cut by the edge reads as more to scroll to, not as a key lost under the bar.
  */
 .ladder-strip--vertical[data-scrolls] {
+  /* Up and down only. The hold ring stands 6px outside a key, and a one-side key meets the edge: the strip widens
+     by that much on both sides (so the ring still shows) and never scrolls sideways. */
+  overflow-x: hidden;
   overflow-y: auto;
+  margin-inline: -6px;
+  padding-inline: 6px;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 28px), transparent);

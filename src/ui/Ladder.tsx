@@ -19,6 +19,8 @@ const MOVE_TOLERANCE_PX = 10;
 const MIN_PX_PER_MORIA = 4.6;
 /** The upright ladder's keys are never shorter than a thumb's tap; where the screen is shorter, the ladder scrolls. */
 const MIN_KEY_PX = 44;
+/** One side: each step is a key and its 6px gap, so never under this (the same 50px is in styles.css). */
+const ONE_SIDE_STEP_PX = MIN_KEY_PX + 6;
 /** Keys on one side stand at equal steps; the keyboard is never narrower than this many pixels a step. */
 const MIN_PX_PER_STEP = 54;
 /** Room at both ends of the keyboard for half a key. */
@@ -352,16 +354,18 @@ export function Ladder(props: LadderProps) {
       const bar = transport.getBoundingClientRect().height - sheets.reduce((sum, sheet) => sum + sheet.offsetHeight + 10, 0);
       const room = window.innerHeight - bar - above - 16 - 24;
       const keyHeight = (height: number) =>
-        oneSide ? Math.min(48, Math.max(height, steps * 40) / steps - 6) : Math.min(48, (height * 16) / span - 4);
-      const boxHeight = (height: number) => (oneSide ? Math.max(height, steps * 40) : height);
+        oneSide ? Math.min(48, Math.max(height, steps * ONE_SIDE_STEP_PX) / steps - 6) : Math.min(48, (height * 16) / span - 4);
+      const boxHeight = (height: number) => (oneSide ? Math.max(height, steps * ONE_SIDE_STEP_PX) : height);
       const inner = 1 - topRoom - bottomRoom;
       let height = room;
       for (let i = 0; i < 6; i++) height = (room - keyHeight(height)) / inner / (boxHeight(height) / height);
       // Keys under 44px are hard to hit with a thumb: below that the ladder stops shrinking and scrolls in its strip.
+      // One side keeps its steps by itself (boxHeight), both sides by a taller ladder.
       const smallest = oneSide ? 0 : ((MIN_KEY_PX + 4) * span) / 16;
       const ladderHeight = Math.round(Math.min(900, Math.max(smallest, 300, height)));
       el.style.setProperty("--ladder-height", `${ladderHeight}px`);
-      const scrolls = ladderHeight > height + 1;
+      // What the ladder takes on screen, its keys and the room left at its ends, against the room there is.
+      const scrolls = boxHeight(ladderHeight) * inner + keyHeight(ladderHeight) > room + 1;
       // The strip holds the ladder's own margins too: it runs from the hint's line down to the bar.
       scroller.style.height = scrolls ? `${Math.max(200, Math.floor(room + 16 + 24))}px` : "";
       scroller.toggleAttribute("data-scrolls", scrolls);
