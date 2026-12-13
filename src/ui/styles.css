@@ -1749,8 +1749,8 @@ a {
 .ladder--vertical.ladder--one-side {
   --rail-x: 36px;
   --keys-x: 96px;
-  /* Never so short that a key is under about 34px: a small phone scrolls a little instead. */
-  --one-height: max(var(--ladder-height), var(--steps) * 40px);
+  /* Never so short that a key is under 44px (50px a step, ONE_SIDE_STEP_PX in Ladder.tsx): the strip scrolls instead. */
+  --one-height: max(var(--ladder-height), var(--steps) * 50px);
   height: var(--one-height);
 }
 
