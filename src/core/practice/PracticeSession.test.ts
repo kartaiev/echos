@@ -1634,3 +1634,67 @@ describe("Practice Session: a Fthora of another Degree", () => {
     ]);
   });
 });
+
+describe("Practice Session: the Ladder kept across a reload", () => {
+  const reopen = (from: ReturnType<typeof setup>["session"]) =>
+    createPracticeSession({
+      audio: createRecordingAudioOutput(),
+      modeVariant: from.modeVariant() ?? undefined,
+      ladder: JSON.parse(JSON.stringify(from.ladderState())),
+    });
+  const shape = (session: ReturnType<typeof setup>["session"]) => {
+    const { degrees, fthora, genus } = session.ladder();
+    return { genus, fthora, degrees: degrees.map((d) => [d.id, d.moria, d.attraction]) };
+  };
+
+  it("comes back with its Attractions and Fthores, the last one set aside as it was", () => {
+    const { session } = setup();
+    session.setModeVariant({ mode: "first", melos: "heirmologic" });
+    session.placeFthora("Di", "hard-chromatic-di");
+    session.placeFthora("Pa'", "diatonic-pa");
+    session.showFthora(false);
+
+    const again = reopen(session);
+
+    expect(shape(again)).toEqual(shape(session));
+    expect(again.ladderState()).toEqual(session.ladderState());
+  });
+
+  it("comes back with an Attraction switched on", () => {
+    const { session } = setup();
+    session.setModeVariant({ mode: "fourth", melos: "heirmologic" });
+    session.setAttraction("pa-raised", 4);
+
+    const again = reopen(session);
+
+    expect(again.ladder().degrees.find((d) => d.id === "Pa")!.attraction).toBe(4);
+    expect(shape(again)).toEqual(shape(session));
+  });
+
+  it("keeps a Genus chosen by hand, with a Fthora on it", () => {
+    const { session } = setup();
+    session.setGenus("enharmonic");
+    session.placeFthora("Pa", "soft-chromatic-ke");
+
+    const again = reopen(session);
+
+    expect(again.modeVariant()).toBeNull();
+    expect(shape(again)).toEqual(shape(session));
+  });
+
+  it("leaves off whatever no longer fits: an unknown Attraction, a size its source does not give, a Fthora a key cannot take", () => {
+    const session = createPracticeSession({
+      audio: createRecordingAudioOutput(),
+      modeVariant: { mode: "fourth", melos: "heirmologic" },
+      ladder: {
+        genus: "diatonic",
+        attractions: { "pa-raised": 5, "no-such": 2 } as never,
+        fthores: [{ key: 9999, sign: "hard-chromatic-di" }],
+        lastShown: false,
+      },
+    });
+
+    expect(session.ladderState()).toEqual({ genus: "diatonic", attractions: {}, fthores: [], lastShown: true });
+    expect(session.ladder().fthora).toBeNull();
+  });
+});

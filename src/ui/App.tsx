@@ -30,6 +30,7 @@ import {
   loadLanguage,
   loadTheme,
   loadLadderSides,
+  loadLadderState,
   loadIsonHeld,
   loadMetronomeSettings,
   loadModeVariant,
@@ -40,6 +41,7 @@ import {
   saveLanguage,
   saveTheme,
   saveLadderSides,
+  saveLadderState,
   saveIsonHeld,
   saveMetronomeSettings,
   saveModeVariant,
@@ -83,6 +85,7 @@ export function App() {
         isonVoice: loadIsonVoice(),
         modeVariant: loadModeVariant(),
         metronome: loadMetronomeSettings(),
+        ladder: loadLadderState(),
       }),
     [],
   );
@@ -133,9 +136,10 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  /** Runs a command on the session, then redraws. */
+  /** Runs a command on the session, then redraws; the Ladder's Genus, Attractions and Fthores are kept as they now are. */
   function act(command: () => void) {
     command();
+    saveLadderState(session.ladderState());
     setVersion((v) => v + 1);
   }
 

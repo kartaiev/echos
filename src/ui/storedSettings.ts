@@ -3,6 +3,7 @@ import { isIsonVoice, type IsonVoice } from "../core/practice/isonVoice";
 import { isModeVariantKey, type ModeVariantKey } from "../core/theory/modeVariants";
 import { isPitchSettings, type PitchSettings } from "../core/practice/pitchSettings";
 import { isLanguage, type Language } from "../i18n/translations";
+import { isLadderState, type LadderState } from "../core/practice/PracticeSession";
 import { isTheme, type Theme } from "./theme";
 import { isLadderSides, type LadderSides } from "./ladderPlacement";
 import { isStoredMetronomeSettings, restoreMetronomeSettings, type MetronomeSettings } from "../core/practice/metronomeSettings";
@@ -16,6 +17,7 @@ const THEME_KEY = "echos.theme.v1";
 const LADDER_SIDES_KEY = "echos.ladderSides.v1";
 const CARD_PROGRESS_KEY = "echos.cardProgress.v1";
 const ISON_HELD_KEY = "echos.isonHeld.v1";
+const LADDER_KEY = "echos.ladder.v1";
 
 /** A value saved on this device, or undefined when there is none, it is invalid, or storage is unavailable. */
 function load<T>(key: string, isValid: (value: unknown) => value is T): T | undefined {
@@ -52,6 +54,9 @@ export const modeVariantWasChosen = () => {
     return true;
   }
 };
+/** The Genus, Attractions and Fthores on the Ladder, kept with the Mode Variant so a reload finds them as they were. */
+export const loadLadderState = () => load(LADDER_KEY, isLadderState);
+export const saveLadderState = (state: LadderState) => save(LADDER_KEY, state);
 export const loadMetronomeSettings = (): MetronomeSettings | undefined => {
   const stored = load(METRONOME_KEY, isStoredMetronomeSettings);
   return stored && restoreMetronomeSettings(stored);
