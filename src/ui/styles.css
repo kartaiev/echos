@@ -3177,3 +3177,85 @@ a {
     line-height: 1;
   }
 }
+
+/*
+ * A phone held sideways: a sheet in rows stood taller than the room under the Ladder and hid every key. The tempo
+ * sheet packs into two rows (the Presets, each on one line; then the steppers, the grouping and the volume side by
+ * side) and the screen moves up to keep the Ladder above it (TransportBar.tsx).
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .transport__sheet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 4px 0 10px;
+  }
+
+  .transport__sheet[hidden] {
+    display: none;
+  }
+
+  .transport__sheet > * {
+    flex: 1 1 160px;
+  }
+
+  .transport__sheet .transport__label {
+    flex: none;
+  }
+
+  .transport__sheet > .tempo-presets {
+    flex-basis: 100%;
+  }
+
+  .tempo-presets__preset {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+
+  .transport__sheet > .transport__row:has(.tempo-step) {
+    flex: none;
+  }
+
+  .tempo-step__value {
+    min-width: 8.5em;
+    white-space: nowrap;
+  }
+
+  .transport__sheet > .transport__row:has(.segmented--grouping) {
+    flex: none;
+  }
+}
+
+/* Narrower still, the grouping's and the volume's names stand over them, so the three still share one row. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
+  .transport__sheet:has(.tempo-presets) > .transport__row:has(.transport__range, .segmented--grouping) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .transport__sheet:has(.tempo-presets) > .transport__row:has(.transport__range) {
+    flex: 1 1 90px;
+  }
+
+  .transport__sheet:has(.tempo-presets) .transport__range {
+    flex: none;
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .transport__sheet > .transport__row:has(.tempo-step) {
+    align-self: flex-end;
+  }
+
+  .transport__sheet:has(.tempo-presets) .transport__label {
+    font-size: 0.8rem;
+  }
+
+  .tempo-step__value {
+    min-width: 0;
+  }
+}

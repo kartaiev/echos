@@ -38,6 +38,9 @@ interface TransportBarProps {
 
 export type Sheet = "voice" | "tempo";
 
+/** The phone held sideways, as styles.css says it. */
+const LANDSCAPE_PHONE = "(orientation: landscape) and (max-height: 520px)";
+
 /**
  * What sounds while the singer sings, kept at the bottom of the screen under the thumb: the Ison and the
  * metronome, each on one line, with their less used choices folded above them. An open sheet gives the screen back
@@ -49,6 +52,19 @@ export function TransportBar(props: TransportBarProps) {
   const voiceId = useId();
   const tempoId = useId();
   const toggle = (next: Sheet) => setSheet(sheet === next ? null : next);
+
+  // A phone held sideways has little room under the Ladder: an opening sheet moves the screen up so the keys stay
+  // above it, never further than the Ladder's own top.
+  useEffect(() => {
+    if (!sheet || !window.matchMedia(LANDSCAPE_PHONE).matches) return;
+    const ladder = document.querySelector(".ladder-strip")?.getBoundingClientRect();
+    const barTop = bar.current?.getBoundingClientRect().top;
+    if (!ladder || barTop === undefined) return;
+    const by = Math.min(ladder.bottom + 8 - barTop, ladder.top - 2);
+    if (by <= 0) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: by, behavior: still ? "auto" : "smooth" });
+  }, [sheet]);
 
   useEffect(() => {
     if (!sheet) return;
