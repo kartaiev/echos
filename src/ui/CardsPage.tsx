@@ -215,6 +215,8 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const showButton = useRef<HTMLButtonElement>(null);
   const rememberedButton = useRef<HTMLButtonElement>(null);
+  // The Card whose first answer in this Review was the last one, so taking it back forgets that too.
+  const firstSetBy = useRef<string | null>(null);
 
   const cardId = running?.review.current() ?? null;
 
@@ -233,15 +235,32 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
 
   function answer(grade: Grade) {
     if (!running) return;
-    if (cardId !== null && !running.firsts.has(cardId)) running.firsts.set(cardId, grade);
+    firstSetBy.current = null;
+    if (cardId !== null && !running.firsts.has(cardId)) {
+      running.firsts.set(cardId, grade);
+      firstSetBy.current = cardId;
+    }
     running.review.answer(grade);
     onProgress(running.review.progress());
     setRevealed(false);
     setAnswers((n) => n + 1);
   }
 
+  /** A mis-tapped grade taken back: the Card comes back turned over, to be graded again. */
+  function undo() {
+    if (!running) return;
+    if (firstSetBy.current) running.firsts.delete(firstSetBy.current);
+    firstSetBy.current = null;
+    running.review.undo();
+    onProgress(running.review.progress());
+    setRevealed(true);
+    setAnswers((n) => n + 1);
+  }
+
   if (running) {
     const card = cardId ? cardsOf(running.deck).get(cardId) : undefined;
+    // Offered until the next Card is turned over; after that the answer stands.
+    const last = revealed ? null : running.review.lastAnswer();
     return (
       <section className="cards">
         <div className="cards__bar">
@@ -279,6 +298,14 @@ export function CardsPage({ progress, today, onProgress }: CardsPageProps) {
           </article>
         ) : (
           <DoneScreen running={running} progress={progress} today={today} onStart={start} />
+        )}
+        {/* Under the Card, so the Card does not move when it comes and goes. */}
+        {last && (
+          <div className="cards__undo">
+            <button type="button" className="secondary-button" onClick={undo}>
+              {t("cards.undo", { grade: t(`cards.${last.grade}`) })}
+            </button>
+          </div>
         )}
       </section>
     );

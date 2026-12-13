@@ -60,6 +60,10 @@ export interface CardReview {
   left(): number;
   /** The progress of the whole Deck after the answers so far, to be saved. */
   progress(): CardProgressRecord;
+  /** The last answer still to be taken back, or null when there is none. */
+  lastAnswer(): { card: string; grade: Grade } | null;
+  /** Take back the last answer: its Card comes up again, its progress as before. Only the last one can be. */
+  undo(): void;
 }
 
 /**
@@ -75,14 +79,26 @@ export function startReview({ cards, progress, today, newLimit = NEW_CARDS_PER_R
   const fresh = order(cards.filter((id) => !progress[id]).slice(0, Math.max(0, newLimit)));
   const queue = [...overdueFirst, ...fresh];
   const record: Record<string, CardProgress> = { ...progress };
+  // What the last answer changed, so a mis-tap can be taken back.
+  let last: { card: string; grade: Grade; queue: string[]; before: CardProgress | undefined } | null = null;
 
   return {
     current: () => queue[0] ?? null,
     left: () => queue.length,
     progress: () => ({ ...record }),
+    lastAnswer: () => last && { card: last.card, grade: last.grade },
+    undo() {
+      if (!last) return;
+      queue.splice(0, queue.length, ...last.queue);
+      if (last.before) record[last.card] = last.before;
+      else delete record[last.card];
+      last = null;
+    },
     answer(grade) {
-      const id = queue.shift();
+      const id = queue[0];
       if (id === undefined) return;
+      last = { card: id, grade, queue: [...queue], before: record[id] };
+      queue.shift();
       if (grade === "forgot") {
         record[id] = { box: 0, due: today };
         queue.splice(Math.min(COME_BACK_AFTER, queue.length), 0, id);

@@ -1919,6 +1919,13 @@ a {
   outline: none;
 }
 
+/* The last grade can be taken back until the next Card is turned over. */
+.cards__undo {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
 .cards__left {
   color: var(--muted);
   font-size: 0.9rem;
