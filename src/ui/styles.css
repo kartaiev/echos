@@ -1457,9 +1457,13 @@ a {
   cursor: pointer;
 }
 
-/* The microphone in the transport bar: a square key with a drawn sign, pressed while Voice Check listens. */
+/*
+ * The microphone in the transport bar: a square key with a drawn sign, pressed while Voice Check listens. It leads
+ * the metronome's lane, a little apart, so the tempo and the start button read as one control.
+ */
 .transport__voice {
   display: grid;
+  margin-right: 4px;
   place-items: center;
   flex: none;
   width: 48px;
@@ -3144,6 +3148,7 @@ a {
 
   .transport__voice {
     width: 44px;
+    margin-right: 0;
   }
 
   .transport__beat {
