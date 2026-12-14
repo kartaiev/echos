@@ -110,3 +110,55 @@ export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReadin
 function sameReading(a: VoiceReading, b: VoiceReading) {
   return a.degreeId === b.degreeId && Math.round(a.offMoria) === Math.round(b.offMoria) && Math.abs(a.moria - b.moria) < 0.2;
 }
+
+/** A reading must hold this long before it is spoken: a voice sliding past a Degree is not news. */
+const SPEAK_AFTER_HOLD_MS = 700;
+/** At least this long between two spoken readings, so the screen reader is not talking over the singing all the time. */
+const SPEAK_GAP_MS = 2000;
+
+/** What a screen reader says of a reading, at the grain the Ladder shows it: the nearest Degree and whole moria off it. */
+export function spokenKey(reading: VoiceReading): string {
+  return `${reading.degreeId}:${Math.round(reading.offMoria)}`;
+}
+
+/**
+ * Whether a reading should be spoken now: it differs from the last one spoken, has held for a moment, and the last
+ * one was spoken long enough ago. `since` is when the reading started to hold; `lastAt` when the last was spoken.
+ */
+export function shouldSpeak(key: string, since: number, lastKey: string | null, lastAt: number, now: number): boolean {
+  return key !== lastKey && now - since >= SPEAK_AFTER_HOLD_MS && now - lastAt >= SPEAK_GAP_MS;
+}
+
+/**
+ * The Voice Check reading as a screen reader should hear it: the text changes only when `shouldSpeak` says so, for a
+ * polite live region. Between notes nothing is said, and the next note is spoken even if it is the same as before.
+ */
+export function useSpokenReading(reading: VoiceReading | null, describe: (reading: VoiceReading) => string): string {
+  const [spoken, setSpoken] = useState("");
+  const latest = useRef({ reading, describe });
+  latest.current = { reading, describe };
+  const held = useRef<{ key: string; since: number } | null>(null);
+  const last = useRef<{ key: string | null; at: number }>({ key: null, at: -Infinity });
+  const active = reading !== null;
+
+  useEffect(() => {
+    if (!active) {
+      held.current = null;
+      last.current = { key: null, at: last.current.at };
+      return;
+    }
+    const timer = window.setInterval(() => {
+      const current = latest.current.reading;
+      if (!current) return;
+      const key = spokenKey(current);
+      const now = performance.now();
+      if (held.current?.key !== key) held.current = { key, since: now };
+      if (!shouldSpeak(key, held.current.since, last.current.key, last.current.at, now)) return;
+      last.current = { key, at: now };
+      setSpoken(latest.current.describe(current));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [active]);
+
+  return spoken;
+}

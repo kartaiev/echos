@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listeningState, onAppleTouchDevice } from "./voiceCheck";
+import { listeningState, onAppleTouchDevice, shouldSpeak, spokenKey } from "./voiceCheck";
 
 describe("Voice Check says where it stands", () => {
   it("listens for a first note once the microphone is open", () => {
@@ -30,5 +30,20 @@ describe("onAppleTouchDevice", () => {
     expect(onAppleTouchDevice({ userAgent: mac, maxTouchPoints: 5 })).toBe(true);
     expect(onAppleTouchDevice({ userAgent: mac, maxTouchPoints: 0 })).toBe(false);
     expect(onAppleTouchDevice({ userAgent: android, maxTouchPoints: 5 })).toBe(false);
+  });
+});
+
+describe("spoken Voice Check readings", () => {
+  it("are keyed by the nearest Degree and whole moria off it", () => {
+    expect(spokenKey({ moria: 40.4, degreeId: "Pa", offMoria: 2.4 })).toBe("Pa:2");
+    expect(spokenKey({ moria: 38.3, degreeId: "Pa", offMoria: 0.3 })).toBe("Pa:0");
+  });
+
+  it("speak a new reading once it has held, and not more often than every two seconds", () => {
+    expect(shouldSpeak("Pa:0", 1000, null, -Infinity, 1500)).toBe(false); // held only 0.5 s
+    expect(shouldSpeak("Pa:0", 1000, null, -Infinity, 1700)).toBe(true);
+    expect(shouldSpeak("Pa:0", 1000, "Pa:0", 1700, 9000)).toBe(false); // already said
+    expect(shouldSpeak("Pa:2", 2000, "Pa:0", 1700, 2800)).toBe(false); // said 1.1 s ago
+    expect(shouldSpeak("Pa:2", 2000, "Pa:0", 1700, 3700)).toBe(true);
   });
 });
