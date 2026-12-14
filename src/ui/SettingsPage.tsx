@@ -117,6 +117,8 @@ export function SettingsPage(props: SettingsPageProps) {
           render={(sides) => t(`ladderSides.${sides}`)}
           onChange={onChangeLadderSides}
         />
+        {/* What the choice does, for the choice made: the two Ladders differ in what they show, not only in look. */}
+        <p className="settings__help">{t(`ladderSides.${ladderSides}Help`)}</p>
       </fieldset>
 
       <SoundLog />
