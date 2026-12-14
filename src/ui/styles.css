@@ -1639,8 +1639,17 @@ a {
   font-size: 2rem;
 }
 
-/* A sign alone on its key: the signs keep low on their baseline, so the ink sits high; it is lowered to the middle. */
+/*
+ * A sign alone on its key: the signs keep low on their baseline, so the ink sits high; it is lowered to the middle.
+ * With no name under them the signs are told apart by small strokes (Zo's cross, the high Ni's tick), so they are
+ * drawn larger, on taller keys.
+ */
+.fthora-bar__choice--sign {
+  min-height: 60px;
+}
+
 .fthora-bar__choice--sign .fthora-sign {
+  font-size: 2.6rem;
   transform: translateY(0.35em);
 }
 
