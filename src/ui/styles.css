@@ -3177,13 +3177,18 @@ a {
   text-align: right;
 }
 
-/* The chosen Mode's Intonation in the setup panel: its syllables, then the button that sings them. */
-.setup__intonation {
+/*
+ * The chosen Mode's warm-up in the setup panel: its Intonation's syllables, then the button that sings them; the
+ * Ison on its Base, then the button that starts or stops it.
+ */
+.setup__intonation,
+.setup__ison {
   justify-content: space-between;
   flex-wrap: nowrap;
 }
 
-.setup__intonation .setup__label {
+.setup__intonation .setup__label,
+.setup__ison .setup__label {
   flex: none;
 }
 
@@ -3198,7 +3203,8 @@ a {
   color: var(--cinnabar);
 }
 
-.setup__intonation .secondary-button {
+.setup__intonation .secondary-button,
+.setup__ison .secondary-button {
   flex: none;
 }
 

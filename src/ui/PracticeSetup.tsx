@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AttractionState, Ladder, PitchState, PlayedIntonation } from "../core/practice/PracticeSession";
 import type { Intonation, ModeVariantKey } from "../core/theory/modeVariants";
 import { GENUS_IDS, type AttractionId, type GenusId } from "../core/theory/tuningSystems";
-import { noteLabel, t } from "../i18n/translations";
+import { degreeLabel, noteLabel, t } from "../i18n/translations";
 import { intonationText } from "./intonationText";
 import { ModePicker } from "./ModePicker";
 import { Segmented } from "./Segmented";
@@ -21,6 +21,10 @@ interface PracticeSetupProps {
   /** The chosen Mode Variant's Intonation, sung before practice; null with no Mode, or where the source gives none. */
   intonation: Intonation | null;
   onPlayIntonation: () => PlayedIntonation | null;
+  /** The Degree the Ison sounds on, or null when it is silent. */
+  isonDegreeId: string | null;
+  /** Start the Ison on the Mode's Base, or stop it there. */
+  onToggleIsonOnBase: () => void;
   onChangeGenus: (genus: GenusId) => void;
   /** Switch an Attraction on at one of its sizes, or off with null. */
   onSetAttraction: (id: AttractionId, moria: number | null) => void;
@@ -57,6 +61,9 @@ export function PracticeSetup(props: PracticeSetupProps) {
     ? // A comma, not a dot: where the title wraps, a dot left at the line's end reads as a stray mark.
       `${t(`mode.${modeVariant.mode}`)}, ${t(`melos.${modeVariant.melos}`)}`
     : t(`genus.${ladder.genus}`);
+  // With a Mode the warm-up is its Intonation, then the Ison on its Base: offered here, beside the choice.
+  const base = modeVariant ? ladder.degrees.find((d) => d.isBase) : undefined;
+  const isonOnBase = base !== undefined && props.isonDegreeId === base.id;
 
   return (
     <section className={"setup" + (open ? " is-open" : "")}>
@@ -96,6 +103,22 @@ export function PracticeSetup(props: PracticeSetupProps) {
             {/* "Play" beside the word "Intonation": the long label wrapped the syllables on a small phone. */}
             <button type="button" className="secondary-button" aria-label={t("modes.playIntonation")} onClick={playIntonation}>
               {t("setup.playIntonation")}
+            </button>
+          </div>
+        )}
+        {base && (
+          <div className="setup__row setup__ison">
+            <span className="setup__text">
+              <span className="setup__label">{t("ison.title")}</span>
+              <span className="setup__value">{t("setup.isonOnBase", { degree: degreeLabel(base.name, base.octave) })}</span>
+            </span>
+            <button
+              type="button"
+              className="secondary-button"
+              aria-label={t(isonOnBase ? "ison.stopLabel" : "setup.startIsonLabel", { degree: degreeLabel(base.name, base.octave) })}
+              onClick={props.onToggleIsonOnBase}
+            >
+              {t(isonOnBase ? "ison.stop" : "setup.startIson")}
             </button>
           </div>
         )}
