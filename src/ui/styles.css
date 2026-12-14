@@ -900,6 +900,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* Two columns of moves only where three 44px sizes fit in each. */
+  container-type: inline-size;
 }
 
 .setup__attractions-head {
@@ -923,7 +925,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px;
+  padding: 5px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
@@ -944,17 +946,17 @@ a {
   font-weight: 600;
 }
 
+/* A move's sizes as one joined control, so three of them still get 44px each in a half-width card. */
 .setup__sizes {
   display: flex;
-  gap: 6px;
 }
 
 .setup__size {
   flex: 1;
-  min-width: 0;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -963,7 +965,26 @@ a {
   cursor: pointer;
 }
 
+.setup__size + .setup__size {
+  margin-left: -1px;
+}
+
+.setup__size:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.setup__size:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.setup__size:only-child {
+  border-radius: 8px;
+}
+
+/* Over its neighbours, so its whole red border shows. */
 .setup__size[aria-pressed="true"] {
+  position: relative;
+  z-index: 1;
   border-color: var(--cinnabar);
   background: var(--cinnabar-soft);
   color: var(--cinnabar);
@@ -973,6 +994,24 @@ a {
 .setup__size:focus-visible {
   outline: 2px solid var(--cinnabar);
   outline-offset: 2px;
+}
+
+/* Too narrow for two columns of 44px sizes: one move a row, its name beside its sizes. */
+@container (max-width: 295px) {
+  .setup__toggles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setup__attraction {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .setup__size {
+    flex: none;
+    width: 48px;
+  }
 }
 
 .setup__link {
