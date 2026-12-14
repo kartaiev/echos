@@ -2659,22 +2659,27 @@ a {
   margin-top: 6px;
 }
 
-/* A Deck as a rope of its Cards, one knot each, the learned ones red. */
+/*
+ * A Deck as a rope of its Cards, one knot each, the learned ones red. Knots 6px apart while they fit; a big Deck on a
+ * narrow screen draws them closer and smaller, so the rope always ends on its last knot, never cut through one.
+ */
 .deck__rope {
   position: relative;
   display: block;
   width: min(100%, calc(var(--cards) * 6px));
   height: 8px;
   margin-top: 8px;
-  background: radial-gradient(circle, var(--knot) 1.9px, transparent 2.4px) left center / 6px 8px repeat-x;
+  background: radial-gradient(circle closest-side, var(--knot) 63%, transparent 80%) left center / calc(100% / var(--cards)) 8px
+    repeat-x;
 }
 
 .deck__rope::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: min(100%, calc(var(--learned) * 6px));
-  background: radial-gradient(circle, var(--cinnabar) 2.1px, transparent 2.6px) left center / 6px 8px repeat-x;
+  width: calc(100% * var(--learned) / var(--cards));
+  background: radial-gradient(circle closest-side, var(--cinnabar) 70%, transparent 87%) left center /
+    calc(100% / max(var(--learned), 1)) 8px repeat-x;
 }
 
 /* The moria number sits beside the cord, not on it, so its knots stay countable. */
