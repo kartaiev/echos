@@ -253,7 +253,7 @@ const en = {
   "attraction.boyer-plagal-second-ga-down": "The melody comes down from Di through Ga.",
   "attraction.boyer-second-ni-to-pa": "The phrase comes to rest on Pa, and Ni leads into it from below.",
   "attraction.boyer-second-ga-down": "The melody comes down from Di through Ga.",
-  "modes.title": "Modes by Melos",
+  "modes.title": "Modes",
   "modes.genus": "Genus",
   "modes.base": "Base",
   "modes.dominants": "Dominant Degrees",
