@@ -10,7 +10,9 @@ const FRAME = 2048;
 async function openMicrophone(): Promise<MediaStream> {
   try {
     return await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
+      // Echo cancellation off: on an iPhone it puts the sound in call mode, at the call's volume (far louder) and
+      // ducked whenever the student sings. Tried on an iPhone without it, the microphone did not hear the Ison.
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "NotAllowedError") throw error;
@@ -24,8 +26,8 @@ export interface Listening {
 
 /**
  * Listens to the microphone and reports the pitch of the voice (null between notes) until stopped. Echo
- * cancellation keeps the page's own Ison out where the device can; noise suppression and automatic gain are off,
- * since both bend a held note. Rejects when the student refuses the microphone or the device has none.
+ * cancellation, noise suppression and automatic gain are off: the first turns a phone's sound into a call, the
+ * other two bend a held note. Rejects when the student refuses the microphone or the device has none.
  */
 export async function listenToVoice(onPitch: (hz: number | null) => void): Promise<Listening> {
   // An iPhone opens no microphone while the page only plays.
