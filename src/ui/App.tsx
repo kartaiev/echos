@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Wordmark } from "./Wordmark";
 import { createWebAudioOutput, soundStarted } from "../audio/webAudioOutput";
 import {
   createPracticeSession,
@@ -271,7 +272,10 @@ export function App() {
   return (
     <main className="practice">
       <header className="practice__header">
-        <h1>{t("app.title")}</h1>
+        <h1>
+          <span className="visually-hidden">{t("app.title")}</span>
+          <Wordmark />
+        </h1>
         <nav className="header-nav">
           {VIEWS.map((v) => (
             <a key={v} className="header-link" href={VIEW_HASHES[v]} aria-current={view === v ? "page" : undefined}>

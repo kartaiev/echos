@@ -3362,3 +3362,118 @@ a {
     min-width: 0;
   }
 }
+
+/* Manuscript ornaments occupy the existing margins, outside the interaction layer. */
+.practice__header {
+  position: relative;
+}
+
+.practice__header::before,
+.transport::before,
+.practice__body::before,
+.practice__body::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.practice__header::before {
+  inset: -13px 0 auto;
+  height: 10px;
+  background: url("../assets/ornaments/braid.svg") center / auto 10px repeat-x;
+  mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent);
+  opacity: 0.72;
+}
+
+.practice__body {
+  position: relative;
+  isolation: isolate;
+}
+
+.practice__body::before,
+.practice__body::after {
+  z-index: -1;
+  top: 90px;
+  bottom: 120px;
+  width: clamp(38px, 11vw, 60px);
+  background: url("../assets/ornaments/rosette.svg") center / 100% auto repeat-y;
+  mask-image: linear-gradient(transparent, black 12% 88%, transparent);
+  opacity: 0.31;
+}
+
+.practice__body::before {
+  left: -16px;
+}
+
+.practice__body::after {
+  right: -16px;
+  transform: scaleX(-1);
+}
+
+.transport::before {
+  top: -9px;
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 16px;
+  background: url("../assets/ornaments/finial.svg") center / contain no-repeat;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .practice__header::before,
+  .transport::before {
+    content: none;
+  }
+}
+
+/* The landscape keyboard reaches past the column. Keep the rosettes outside it. */
+@media (orientation: landscape) {
+  .practice__body::before,
+  .practice__body::after {
+    content: none;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 1140px) and (min-height: 521px) {
+  body {
+    container-type: inline-size;
+  }
+
+  .practice__body::before,
+  .practice__body::after {
+    content: "";
+  }
+
+  .practice__body::before {
+    left: calc(50% - 50cqw);
+  }
+
+  .practice__body::after {
+    right: calc(50% - 50cqw);
+  }
+}
+
+/* Keep the wordmark inside the existing header, yielding space to longer tab labels. */
+.practice__header h1 {
+  min-width: 0;
+  width: 86px;
+}
+
+.wordmark {
+  color: var(--text);
+  display: block;
+  width: 100%;
+}
+
+.wordmark__initial {
+  fill: var(--cinnabar);
+}
+
+@media (max-width: 400px) {
+  .practice__header h1 {
+    width: 78px;
+  }
+}
+
+.practice__header .header-nav {
+  flex-shrink: 0;
+}
