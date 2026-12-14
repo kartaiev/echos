@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { listenToVoice } from "../audio/microphone";
+import { logSound } from "../audio/soundLog";
 import type { VoiceReading } from "../core/practice/PracticeSession";
 
 /** Readings the shown pitch is the median of: a steady hand on a voice that wavers and cracks. */
@@ -13,6 +14,12 @@ const SILENT_AFTER_MS = 6000;
 const SILENCE_CHECK_MS = 500;
 
 export type VoiceCheckProblem = "refused" | "unavailable";
+
+/** An iPhone or iPad, where the microphone is allowed in the phone's own Settings, not in a browser's site settings. */
+export function onAppleTouchDevice(nav: Pick<Navigator, "userAgent" | "maxTouchPoints"> = navigator): boolean {
+  // iPadOS calls itself a Mac; only its touch screen gives it away.
+  return /iPhone|iPad|iPod/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1);
+}
 
 /**
  * Where Voice Check stands while it is on, so the student always sees that it works: waiting for the microphone,
@@ -33,8 +40,6 @@ export function listeningState(sinceOpenMs: number, sinceNoteMs: number | null):
 export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReading | null) {
   const [reading, setReading] = useState<VoiceReading | null>(null);
   const [problem, setProblem] = useState<VoiceCheckProblem | null>(null);
-  /** The browser's own name for what went wrong, shown with the problem so a report from a phone says it. */
-  const [problemName, setProblemName] = useState("");
   const [state, setState] = useState<VoiceCheckState>("starting");
   const latestRead = useRef(read);
   latestRead.current = read;
@@ -85,7 +90,8 @@ export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReadin
         if (stopped) return;
         const name = error instanceof Error ? error.name : String(error);
         const refused = name === "NotAllowedError" || name === "SecurityError";
-        setProblemName(name);
+        // The browser's own words go to the Sound log, where a report from a phone can quote them, not on screen.
+        logSound(`microphone failed: ${name}${error instanceof Error && error.message ? `: ${error.message}` : ""}`);
         setProblem(refused ? "refused" : "unavailable");
       },
     );
@@ -97,7 +103,7 @@ export function useVoiceCheck(active: boolean, read: (hz: number) => VoiceReadin
     };
   }, [active]);
 
-  return { reading, problem, problemName, state };
+  return { reading, problem, state };
 }
 
 /** Close enough that redrawing would not move anything the eye can see. */

@@ -23,7 +23,7 @@ import { SettingsPage } from "./SettingsPage";
 import { applyTheme, type Theme } from "./theme";
 import { TransportBar, type Sheet } from "./TransportBar";
 import { useSoundHeld, useWakeLock } from "./whileSinging";
-import { useVoiceCheck } from "./voiceCheck";
+import { onAppleTouchDevice, useVoiceCheck } from "./voiceCheck";
 import {
   loadCardProgress,
   loadIsonVoice,
@@ -331,8 +331,7 @@ export function App() {
           />
           {listening && voice.problem && (
             <p className="voice-notice" role="status">
-              {t(voice.problem === "refused" ? "voice.refused" : "voice.unavailable")}
-              {voice.problem === "unavailable" && voice.problemName && ` (${voice.problemName})`}
+              {t(voice.problem === "unavailable" ? "voice.unavailable" : onAppleTouchDevice() ? "voice.refusedIos" : "voice.refused")}
             </p>
           )}
           <FthoraBar
