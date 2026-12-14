@@ -55,10 +55,11 @@ export function FthoraBar({ placing, fthora, degrees, choices, onChoose, onCance
       <div className="fthora-bar fthora-bar--choose" role="group" aria-label={t("fthora.chooseGenus", { degree: labelOf(placing.degreeId) })}>
         <span className="fthora-bar__text">{t("fthora.chooseGenus", { degree: labelOf(placing.degreeId) })}</span>
         <div className="fthora-bar__groups">
+          {/*
+            * The Genera are not named here: telling the Fthores by their signs is what the Cards teach, so the chooser
+            * shows the signs alone. A screen reader still hears each Genus.
+            */}
           <div className="fthora-bar__group" role="group" aria-label={t("genus.diatonic")}>
-            <span className="fthora-bar__group-label" aria-hidden="true">
-              {t("genus.diatonic")}
-            </span>
             <div className="fthora-bar__choices fthora-bar__choices--degrees">
               {diatonic.map(({ degree, sign }) => (
                 <button key={sign} type="button" className="fthora-bar__choice" onClick={() => onChoose(sign)}>
@@ -71,18 +72,19 @@ export function FthoraBar({ placing, fthora, degrees, choices, onChoose, onCance
             </div>
           </div>
           {chromatic.length > 0 && (
-            // Labelled like the Diatonic group above it, so the two rows read as two kinds of choice.
             <div className="fthora-bar__group" role="group" aria-label={t("fthora.otherGenera")}>
-              <span className="fthora-bar__group-label" aria-hidden="true">
-                {t("fthora.otherGenera")}
-              </span>
               <div className="fthora-bar__choices">
                 {chromatic.map(({ genus, sign }) => (
-                  <button key={sign} type="button" className="fthora-bar__choice" onClick={() => onChoose(sign)}>
+                  <button
+                    key={sign}
+                    type="button"
+                    className="fthora-bar__choice fthora-bar__choice--sign"
+                    aria-label={t(`genus.${genus}`)}
+                    onClick={() => onChoose(sign)}
+                  >
                     <span className="fthora-sign" aria-hidden="true">
                       {fthoraGlyph(sign)}
                     </span>
-                    <span>{t(`genus.${genus}`)}</span>
                   </button>
                 ))}
               </div>
