@@ -23,7 +23,7 @@ import { SettingsPage } from "./SettingsPage";
 import { applyTheme, type Theme } from "./theme";
 import { TransportBar, type Sheet } from "./TransportBar";
 import { useSoundHeld, useWakeLock } from "./whileSinging";
-import { onAppleTouchDevice, useVoiceCheck } from "./voiceCheck";
+import { onAppleTouchDevice, useSpokenReading, useVoiceCheck } from "./voiceCheck";
 import {
   loadCardProgress,
   loadIsonVoice,
@@ -129,6 +129,15 @@ export function App() {
     if (view !== "practice" && isonHeld) setHintLine(false);
   }, [view, isonHeld]);
   const voice = useVoiceCheck(listening && view === "practice", (hz) => session.readVoice(hz));
+  // The Ladder's voice marks are drawn only; a screen reader hears where the voice is, now and then, instead.
+  const spokenVoice = useSpokenReading(voice.reading, (reading) => {
+    const degree = session.ladder().degrees.find((d) => d.id === reading.degreeId);
+    const name = degree ? degreeLabel(degree.name, degree.octave) : reading.degreeId;
+    const off = Math.round(reading.offMoria);
+    if (off === 0) return t("voice.spokenOn", { degree: name });
+    const n = Math.abs(off);
+    return t(`voice.spoken${off > 0 ? "Above" : "Below"}${n === 1 ? "One" : ""}`, { degree: name, n });
+  });
   useWakeLock(somethingSounds || (listening && view === "practice"));
   const sound = useSoundHeld(somethingSounds, () => session.soundIsHeld());
 
@@ -413,6 +422,9 @@ export function App() {
           />
           <p className="visually-hidden" aria-live="polite">
             {announcement}
+          </p>
+          <p className="visually-hidden" aria-live="polite">
+            {listening ? spokenVoice : ""}
           </p>
         </section>
       )}
