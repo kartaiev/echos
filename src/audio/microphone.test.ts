@@ -70,6 +70,12 @@ class FakeAudioContext {
   }
 }
 
+/** Timers run at once, so the fades around the microphone take no time in a test. */
+const runAtOnce = (run: () => void) => {
+  run();
+  return 0;
+};
+
 /** The audio session as Safari exposes it: "playback" for a player, "play-and-record" to open a microphone. */
 let audioSession: { type: string };
 /** What the session was when the page asked for the microphone. */
@@ -82,7 +88,7 @@ describe("Microphone and the audio session", () => {
     typeWhenAsked = null;
     refuse = null;
     vi.stubGlobal("AudioContext", FakeAudioContext);
-    vi.stubGlobal("window", { addEventListener() {}, setInterval: () => 0, clearInterval() {} });
+    vi.stubGlobal("window", { addEventListener() {}, setInterval: () => 0, clearInterval() {}, setTimeout: runAtOnce });
     vi.stubGlobal("document", { addEventListener() {}, hidden: false });
     vi.stubGlobal("navigator", {
       audioSession,
@@ -147,7 +153,7 @@ describe("Microphone on a device that cannot set it up as asked", () => {
   it("opens the plain microphone instead", async () => {
     const asked: unknown[] = [];
     vi.stubGlobal("AudioContext", FakeAudioContext);
-    vi.stubGlobal("window", { addEventListener() {}, setInterval: () => 0, clearInterval() {} });
+    vi.stubGlobal("window", { addEventListener() {}, setInterval: () => 0, clearInterval() {}, setTimeout: runAtOnce });
     vi.stubGlobal("navigator", {
       mediaDevices: {
         getUserMedia: async (constraints: { audio: unknown }) => {

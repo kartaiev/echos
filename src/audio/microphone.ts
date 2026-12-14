@@ -1,10 +1,16 @@
 import { setRecording } from "./audioSession";
 import { detectPitch } from "./pitchDetection";
+import { quietForSwitch } from "./webAudioOutput";
 
 /** How often the voice is read: often enough to follow a sung line, rarely enough to spare a phone's battery. */
 const READ_EVERY_MS = 50;
 /** About 43 ms at 48 kHz: two periods of a bass's lowest note. */
 const FRAME = 2048;
+/** Time for the sound to fade before the phone switches it for the microphone, and for the switch to settle after. */
+const BEFORE_SWITCH_MS = 30;
+const AFTER_SWITCH_MS = 250;
+
+const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
 
 /** The microphone as Voice Check wants it; a device that cannot set these up gets its plain microphone. */
 async function openMicrophone(): Promise<MediaStream> {
@@ -30,18 +36,23 @@ export interface Listening {
  * other two bend a held note. Rejects when the student refuses the microphone or the device has none.
  */
 export async function listenToVoice(onPitch: (hz: number | null) => void): Promise<Listening> {
-  // An iPhone opens no microphone while the page only plays.
-  setRecording(true);
+  // An iPhone switches its sound when the microphone opens, cutting the Ison with a click: fade it out first.
+  const restore = quietForSwitch();
   // Made before the first await, while the tap that asked for it still counts as a gesture.
   const context = new AudioContext();
+  await wait(BEFORE_SWITCH_MS);
+  // An iPhone opens no microphone while the page only plays.
+  setRecording(true);
   let stream: MediaStream;
   try {
     stream = await openMicrophone();
   } catch (error) {
     void context.close();
     setRecording(false);
+    restore();
     throw error;
   }
+  window.setTimeout(restore, AFTER_SWITCH_MS);
   await context.resume().catch(() => {});
   const analyser = context.createAnalyser();
   analyser.fftSize = FRAME;
@@ -54,9 +65,14 @@ export async function listenToVoice(onPitch: (hz: number | null) => void): Promi
   return {
     stop() {
       window.clearInterval(timer);
-      for (const track of stream.getTracks()) track.stop();
-      void context.close();
-      setRecording(false);
+      // Switching back clicks too: fade out, let the phone switch, fade back in.
+      const restoreAfterStop = quietForSwitch();
+      window.setTimeout(() => {
+        for (const track of stream.getTracks()) track.stop();
+        void context.close();
+        setRecording(false);
+        window.setTimeout(restoreAfterStop, AFTER_SWITCH_MS);
+      }, BEFORE_SWITCH_MS);
     },
   };
 }

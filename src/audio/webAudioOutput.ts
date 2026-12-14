@@ -91,13 +91,18 @@ export function ceilingCurve(points = 4097): Float32Array<ArrayBuffer> {
 }
 
 const masters = new WeakMap<BaseAudioContext, AudioNode>();
+/** The last step before the speakers, turned down for a moment while the phone switches its sound for the microphone. */
+const switchFaders = new WeakMap<BaseAudioContext, GainNode>();
 function masterOf(ctx: BaseAudioContext): AudioNode {
   let master = masters.get(ctx);
   if (!master) {
+    const fader = ctx.createGain();
+    fader.connect(ctx.destination);
+    switchFaders.set(ctx, fader);
     const ceiling = ctx.createWaveShaper();
     ceiling.curve = ceilingCurve();
     ceiling.oversample = "4x";
-    ceiling.connect(ctx.destination);
+    ceiling.connect(fader);
     const safety = ctx.createDynamicsCompressor();
     safety.threshold.value = SAFETY_DB;
     safety.knee.value = 0;
@@ -267,6 +272,28 @@ interface Lasting {
   moveTo(ctx: AudioContext): void;
 }
 const lasting = new Set<Lasting>();
+
+/** Fast enough to finish before the phone switches; slow enough not to click itself. */
+const SWITCH_FADE_OUT_S = 0.02;
+const SWITCH_FADE_IN_S = 0.3;
+
+/**
+ * Turns the sound down at once, ahead of the phone switching its sound for the microphone (or back), which would
+ * otherwise cut the Ison mid-wave with a click. Returns what brings it back, smoothly, once the switch is done.
+ */
+export function quietForSwitch(): () => void {
+  const ctx = context;
+  const fader = ctx && switchFaders.get(ctx);
+  if (!ctx || !fader || ctx.state !== "running") return () => {};
+  const glide = (to: number, seconds: number) => {
+    const at = ctx.currentTime;
+    fader.gain.cancelScheduledValues(at);
+    fader.gain.setValueAtTime(fader.gain.value, at);
+    fader.gain.linearRampToValueAtTime(to, at + seconds);
+  };
+  glide(0, SWITCH_FADE_OUT_S);
+  return () => glide(1, SWITCH_FADE_IN_S);
+}
 
 /**
  * The page's AudioContext, started if it is not running. Safari stops it as "interrupted" when the student switches
