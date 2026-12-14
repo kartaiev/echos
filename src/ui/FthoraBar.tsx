@@ -56,17 +56,22 @@ export function FthoraBar({ placing, fthora, degrees, choices, onChoose, onCance
         <span className="fthora-bar__text">{t("fthora.chooseGenus", { degree: labelOf(placing.degreeId) })}</span>
         <div className="fthora-bar__groups">
           {/*
-            * The Genera are not named here: telling the Fthores by their signs is what the Cards teach, so the chooser
-            * shows the signs alone. A screen reader still hears each Genus.
+            * Neither the Genera nor the Degrees are named here: telling the Fthores by their signs is what the Cards
+            * teach, so the chooser shows the signs alone. A screen reader still hears each name.
             */}
           <div className="fthora-bar__group" role="group" aria-label={t("genus.diatonic")}>
             <div className="fthora-bar__choices fthora-bar__choices--degrees">
               {diatonic.map(({ degree, sign }) => (
-                <button key={sign} type="button" className="fthora-bar__choice" onClick={() => onChoose(sign)}>
+                <button
+                  key={sign}
+                  type="button"
+                  className="fthora-bar__choice fthora-bar__choice--sign"
+                  aria-label={t(`degree.${degree}`)}
+                  onClick={() => onChoose(sign)}
+                >
                   <span className="fthora-sign" aria-hidden="true">
                     {fthoraGlyph(sign)}
                   </span>
-                  <span>{t(`degree.${degree}`)}</span>
                 </button>
               ))}
             </div>

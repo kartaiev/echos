@@ -1622,7 +1622,7 @@ a {
   gap: 6px;
 }
 
-/* One key per Degree the pivot can become, all in one row: the sign over the Degree's name. */
+/* One key per Degree the pivot can become, all in one row, each its sign alone. */
 .fthora-bar__choices--degrees {
   display: grid;
   grid-auto-columns: 1fr;
@@ -1630,15 +1630,7 @@ a {
 }
 
 .fthora-bar__choices--degrees .fthora-bar__choice {
-  flex-direction: column;
-  gap: 2px;
-  min-height: 64px;
-  padding: 4px 2px 6px;
-}
-
-.fthora-bar__choices--degrees .fthora-sign {
-  padding-top: 0.35em;
-  font-size: 1.6rem;
+  padding: 0 2px;
 }
 
 /* The signs stand on the baseline and rise well above it: room above, so none touches the key's edge. */
