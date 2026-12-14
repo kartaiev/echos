@@ -328,6 +328,11 @@ export function App() {
             onChooseModeVariant={chooseModeVariant}
             intonation={modeVariant && session.describeModeVariant(modeVariant).intonation}
             onPlayIntonation={() => (modeVariant ? session.playIntonation(modeVariant) : null)}
+            isonDegreeId={ison.degreeId}
+            onToggleIsonOnBase={() => {
+              const base = ladder.degrees.find((d) => d.isBase);
+              if (base) actOnIson(() => session.toggleIson(base.id));
+            }}
             onChangeGenus={changeGenus}
             onSetAttraction={setAttraction}
             // Pressed only while placing, so a tap on it always undoes what it shows; a placed Fthora is shown by its bar.
