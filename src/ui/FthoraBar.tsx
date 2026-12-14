@@ -71,15 +71,21 @@ export function FthoraBar({ placing, fthora, degrees, choices, onChoose, onCance
             </div>
           </div>
           {chromatic.length > 0 && (
-            <div className="fthora-bar__choices">
-              {chromatic.map(({ genus, sign }) => (
-                <button key={sign} type="button" className="fthora-bar__choice" onClick={() => onChoose(sign)}>
-                  <span className="fthora-sign" aria-hidden="true">
-                    {fthoraGlyph(sign)}
-                  </span>
-                  <span>{t(`genus.${genus}`)}</span>
-                </button>
-              ))}
+            // Labelled like the Diatonic group above it, so the two rows read as two kinds of choice.
+            <div className="fthora-bar__group" role="group" aria-label={t("fthora.otherGenera")}>
+              <span className="fthora-bar__group-label" aria-hidden="true">
+                {t("fthora.otherGenera")}
+              </span>
+              <div className="fthora-bar__choices">
+                {chromatic.map(({ genus, sign }) => (
+                  <button key={sign} type="button" className="fthora-bar__choice" onClick={() => onChoose(sign)}>
+                    <span className="fthora-sign" aria-hidden="true">
+                      {fthoraGlyph(sign)}
+                    </span>
+                    <span>{t(`genus.${genus}`)}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
