@@ -1268,12 +1268,32 @@ a {
 
 .tempo-presets__range {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
 .tempo-presets__preset.is-selected .tempo-presets__range {
   color: inherit;
+}
+
+/* A name or range is never broken: "120–208" split at its dash reads as two numbers. */
+.tempo-presets__preset > span {
+  white-space: nowrap;
+}
+
+/*
+ * On the narrowest phones five equal columns are narrower than the longest name ("Ταχυτάτη"), which was cut. Each
+ * preset takes its own width instead and shares what is left, so all five fit whole.
+ */
+@media (max-width: 359px) {
+  .tempo-presets {
+    display: flex;
+    gap: 2px;
+  }
+
+  .tempo-presets__preset {
+    flex: 1 1 auto;
+  }
 }
 
 .tempo-step {
